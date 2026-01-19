@@ -50,3 +50,20 @@ temp
 
 # pnpm files
 .pnpm-store
+
+# Runtime data
+pids
+*.pid
+*.seed
+
+# Optional npm cache directory
+.npm
+.pnpm
+
+# Optional REPL history
+.node_repl_history
+
+# Clinic profiling
+profile*
+*clinic*
+*flamegraph*
