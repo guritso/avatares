@@ -41,6 +41,7 @@ logs
 # Temporary files
 tmp
 temp
+**.backup
 
 # Debug files
 **/npm-debug.log
