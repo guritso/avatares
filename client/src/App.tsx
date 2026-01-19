@@ -12,7 +12,7 @@ function App() {
       try {
         const response = await fetch("/api/hello");
         if (!response.ok) {
-          throw new Error(`Erro: ${response.status}`);
+          throw new Error(`Error: ${response.status}`);
         }
         const data = await response.json();
         setApiData(data);
@@ -32,12 +32,12 @@ function App() {
       
       <div className="api-section">
         <h2>API Status:</h2>
-        {loading && <p>Carregando...</p>}
-        {error && <p style={{ color: "red" }}>Erro: {error}</p>}
+        {loading && <p>loading..</p>}
+        {error && <p style={{ color: "red" }}>Error: {error}</p>}
         {apiData && (
           <div className="api-data">
             <p><strong>Status:</strong> {apiData.status}</p>
-            <p><strong>Mensagem:</strong> {apiData.message}</p>
+            <p><strong>Message:</strong> {apiData.message}</p>
             <p><strong>Timestamp:</strong> {apiData.timestamp}</p>
           </div>
         )}
