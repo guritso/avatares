@@ -18,7 +18,7 @@ services:
       context: .
       dockerfile: client/Dockerfile
     ports:
-      - "80:80"
+      - "3332:80"
     environment:
       - NODE_ENV=production
     networks:
