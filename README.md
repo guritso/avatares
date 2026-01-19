@@ -21,7 +21,7 @@ cd client && pnpm install && pnpm dev
 docker-compose up -d --build
 ```
 
-- Frontend: http://localhost
+- Frontend: http://localhost:3332
 - Backend: http://localhost:3331
 
 ## API
