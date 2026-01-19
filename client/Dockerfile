@@ -3,14 +3,16 @@ FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-COPY common ./common
-COPY client ./client
+COPY client/package.json client/pnpm-lock.yaml ./client/
 
 WORKDIR /app/client
 
 RUN corepack enable
-
 RUN pnpm install
+
+COPY common ../common
+COPY client .
+
 RUN pnpm build
 
 # nginx stage

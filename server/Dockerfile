@@ -2,22 +2,25 @@ FROM node:24-alpine AS builder
 
 WORKDIR /build
 
-COPY common ./common
-COPY server ./server
+COPY server/package.json server/pnpm-lock.yaml ./server/
 
 WORKDIR /build/server
 
 RUN corepack enable
 RUN pnpm install
+
+COPY common ../common
+COPY server .
+
 RUN pnpm build
 
 FROM node:24-alpine AS runner
 
 WORKDIR /app/server
 
-COPY --from=builder /build/server/dist ./dist
 COPY --from=builder /build/server/package.json ./
 COPY --from=builder /build/server/pnpm-lock.yaml ./
+COPY --from=builder /build/server/dist ./dist
 
 RUN corepack enable
 RUN pnpm install --frozen-lockfile --prod
