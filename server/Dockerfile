@@ -2,12 +2,12 @@ FROM node:24-alpine AS builder
 
 WORKDIR /build
 
-COPY server/package.json server/pnpm-lock.yaml ./server/
+COPY server/package.json pnpm-lock.yaml ./server/
 
 WORKDIR /build/server
 
 RUN corepack enable
-RUN pnpm install
+RUN pnpm install --filter=avataris-server
 
 COPY common ../common
 COPY server .
@@ -23,6 +23,6 @@ COPY --from=builder /build/server/pnpm-lock.yaml ./
 COPY --from=builder /build/server/dist ./dist
 
 RUN corepack enable
-RUN pnpm install --frozen-lockfile --prod
+RUN pnpm install --filter=avataris-server --prod
 
 CMD ["pnpm", "start"]
