@@ -1,0 +1,44 @@
+#root {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 2rem;
+  text-align: center;
+}
+
+.app-container {
+  width: 100%;
+}
+
+.api-section {
+  margin-top: 2rem;
+  padding: 2rem;
+  border-radius: 8px;
+  background-color: #1a1a1a;
+}
+
+.api-section h2 {
+  margin-bottom: 1rem;
+}
+
+.api-data {
+  text-align: left;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 1rem;
+  border-radius: 4px;
+  background-color: #2a2a2a;
+}
+
+.api-data p {
+  margin: 0.5rem 0;
+}
+
+@media (prefers-color-scheme: light) {
+  .api-section {
+    background-color: #f0f0f0;
+  }
+  
+  .api-data {
+    background-color: #e0e0e0;
+  }
+}

@@ -1,0 +1,32 @@
+services:
+  server:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    ports:
+      - "3331:3331"
+    environment:
+      - NODE_ENV=production
+      - PORT=3331
+      - HOST=0.0.0.0
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  client:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+    ports:
+      - "80:80"
+    environment:
+      - NODE_ENV=production
+    # depends_on:
+    #   - server
+    networks:
+      - app-network
+    restart: unless-stopped
+
+networks:
+  app-network:
+    driver: bridge

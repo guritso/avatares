@@ -1,0 +1,51 @@
+# Dependencies and cache
+**/node_modules
+.cache
+.nyc_output
+coverage
+**/*.log
+
+# Environment and configuration files
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Version control
+.git
+
+# System files
+.DS_Store
+Thumbs.db
+
+# IDEs and editors
+.vscode
+.idea
+*.swp
+*.swo
+
+# Build and distribution
+**/dist
+**/build
+.out
+
+# Logs
+logs
+**/*.log
+
+# Local databases
+*.sqlite
+*.db
+
+# Temporary files
+tmp
+temp
+
+# Debug files
+**/npm-debug.log
+**/yarn-debug.log
+**/yarn-error.log
+
+# pnpm files
+.pnpm-store
