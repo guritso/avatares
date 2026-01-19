@@ -21,8 +21,6 @@ services:
       - "80:80"
     environment:
       - NODE_ENV=production
-    # depends_on:
-    #   - server
     networks:
       - app-network
     restart: unless-stopped
