@@ -27,6 +27,11 @@ COPY client/nginx.conf /etc/nginx/conf.d/default.conf
 
 RUN mkdir -p /var/log/nginx /var/tmp/nginx
 
+RUN apk add --no-cache curl
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+  CMD curl -f http://localhost:3331/ || exit 1
+
 EXPOSE 80
 
 CMD ["nginx", "-g", "daemon off;"]
