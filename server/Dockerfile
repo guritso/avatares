@@ -30,4 +30,6 @@ RUN apk add --no-cache curl
 HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
   CMD curl -f http://localhost:3331/api || exit 1
 
+EXPOSE 3331
+
 CMD ["pnpm", "start"]
