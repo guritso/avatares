@@ -10,7 +10,7 @@ function App() {
   useEffect(() => {
     const fetchApi = async () => {
       try {
-        const response = await fetch("/api/hello");
+        const response = await fetch("/api/example");
         if (!response.ok) {
           throw new Error(`Error: ${response.status}`);
         }

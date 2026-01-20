@@ -12,7 +12,7 @@ RUN pnpm install --filter=avataris-server
 COPY common ../common
 COPY server .
 
-RUN pnpm build
+RUN pnpm build:ts
 
 FROM node:24-alpine AS runner
 
