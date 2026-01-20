@@ -2,11 +2,15 @@ import { test } from 'node:test'
 import * as assert from 'node:assert'
 import { build } from '../helper'
 
-test('default root route', async (t) => {
+test('root endpoint returns ok', async (t) => {
   const app = await build(t)
 
   const res = await app.inject({
     url: '/api'
   })
-  assert.deepStrictEqual(JSON.parse(res.payload), { root: true })
+
+  const payload = JSON.parse(res.payload)
+  assert.equal(payload.status, 'ok')
+  assert.equal(payload.service, 'avataris-server')
+  assert.ok(payload.timestamp)
 })

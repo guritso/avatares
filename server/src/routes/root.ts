@@ -1,9 +1,13 @@
 import { FastifyPluginAsync } from 'fastify'
 
-const root: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
+const health: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.get('/', async function (request, reply) {
-    return { root: true }
+    return {
+      status: 'ok',
+      timestamp: new Date().toISOString(),
+      service: 'avataris-server'
+    }
   })
 }
 
-export default root
+export default health

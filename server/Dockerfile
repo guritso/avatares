@@ -25,4 +25,7 @@ COPY --from=builder /build/server/dist ./dist
 RUN corepack enable
 RUN pnpm install --filter=avataris-server --prod
 
+HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
+  CMD wget -q --tries=1 --spider http://localhost:3331/api || exit 1
+
 CMD ["pnpm", "start"]
