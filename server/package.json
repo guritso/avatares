@@ -12,7 +12,7 @@
     "build:ts": "tsc",
     "watch:ts": "tsc -w",
     "dev": "pnpm run build:ts && concurrently -k -p \"[{name}]\" -n \"TypeScript,App\" -c \"yellow.bold,cyan.bold\" \"npm:watch:ts\" \"npm:dev:start\"",
-    "dev:start": "fastify start --ignore-watch=.ts$ -w -l info -P dist/server/src/app.js -a 0.0.0.0 -p 3331"
+    "dev:start": "fastify start --ignore-watch=.ts$ -w -l info -P dist/server/src/app.js"
   },
   "keywords": [],
   "author": "guritso",
