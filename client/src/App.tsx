@@ -1,16 +1,16 @@
-import type { ApiResponse } from '@common/types/ping'
+import type { RootResponse } from '@common/types/api'
 import { useEffect, useState } from 'react'
 import './App.css'
 
 function App() {
-  const [apiData, setApiData] = useState<ApiResponse | null>(null);
+  const [apiData, setApiData] = useState<RootResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchApi = async () => {
+        const fetchApi = async () => {
       try {
-        const response = await fetch("/api/example");
+        const response = await fetch("/api");
         if (!response.ok) {
           throw new Error(`Error: ${response.status}`);
         }
@@ -37,7 +37,7 @@ function App() {
         {apiData && (
           <div className="api-data">
             <p><strong>Status:</strong> {apiData.status}</p>
-            <p><strong>Message:</strong> {apiData.message}</p>
+            <p><strong>Service:</strong> {apiData.service}</p>
             <p><strong>Timestamp:</strong> {apiData.timestamp}</p>
           </div>
         )}

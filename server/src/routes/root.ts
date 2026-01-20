@@ -1,7 +1,8 @@
 import { FastifyPluginAsync } from 'fastify'
+import type { RootResponse } from '@common/types/api'
 
-const health: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
-  fastify.get('/', async function (request, reply) {
+const root: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
+  fastify.get<{ Reply: RootResponse }>('/', async function (request, reply) {
     return {
       status: 'ok',
       timestamp: new Date().toISOString(),
@@ -10,4 +11,4 @@ const health: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   })
 }
 
-export default health
+export default root
