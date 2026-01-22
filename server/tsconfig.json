@@ -1,6 +1,7 @@
 {
   "extends": "fastify-tsconfig",
   "compilerOptions": {
+    "target": "esnext",
     "outDir": "./dist",
     "sourceMap": true,
     "paths": {
