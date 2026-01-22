@@ -6,14 +6,15 @@ services:
     ports:
       - "3331:3331"
     environment:
-      - DATABASE_USER=${DATABASE_USER}
-      - DATABASE_PASS=${DATABASE_PASS}
-      - DATABASE_NAME=${DATABASE_NAME}
-      - DATABASE_HOST=${DATABASE_HOST}
-      - DATABASE_PORT=${DATABASE_PORT}
-      - NODE_ENV=production
-      - PORT=3331
-      - HOST=0.0.0.0
+       - DATABASE_USER=${DATABASE_USER}
+       - DATABASE_PASS=${DATABASE_PASS}
+       - DATABASE_NAME=${DATABASE_NAME}
+       - DATABASE_HOST=${DATABASE_HOST}
+       - DATABASE_PORT=${DATABASE_PORT}
+       - JWT_SECRET=${JWT_SECRET}
+       - NODE_ENV=production
+       - PORT=3331
+       - HOST=0.0.0.0
     networks:
       - app-network
     restart: unless-stopped

@@ -22,6 +22,9 @@ const options: FastifyEnvOptions = {
             },
             DATABASE_PORT: {
                 type: 'number'
+            },
+            JWT_SECRET: {
+                type: 'string'
             }
         }
     },
@@ -46,6 +49,7 @@ declare module 'fastify' {
             DATABASE_NAME: string;
             DATABASE_HOST: string;
             DATABASE_PORT: number;
+            JWT_SECRET: string;
         };
     }
 }
