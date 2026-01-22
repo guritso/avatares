@@ -1,4 +1,6 @@
 import env, { FastifyEnvOptions } from '@fastify/env';
+import path from 'path';
+
 import fp from 'fastify-plugin'
 
 const options: FastifyEnvOptions = {
@@ -22,6 +24,9 @@ const options: FastifyEnvOptions = {
                 type: 'number'
             }
         }
+    },
+    dotenv: {
+        path: path.resolve(process.cwd(), '..', '.env')
     }
 }
 
