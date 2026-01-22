@@ -1,5 +1,8 @@
 -- init.sql
 
+-- add pgcrypto extension
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+
 -- create users table
 CREATE TABLE IF NOT EXISTS public.users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
