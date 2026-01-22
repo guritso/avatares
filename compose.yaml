@@ -6,12 +6,19 @@ services:
     ports:
       - "3331:3331"
     environment:
+      - DATABASE_USER=${DATABASE_USER}
+      - DATABASE_PASS=${DATABASE_PASS}
+      - DATABASE_NAME=${DATABASE_NAME}
+      - DATABASE_HOST=${DATABASE_HOST}
+      - DATABASE_PORT=${DATABASE_PORT}
       - NODE_ENV=production
       - PORT=3331
       - HOST=0.0.0.0
     networks:
       - app-network
     restart: unless-stopped
+    depends_on:
+      - postgres
 
   client:
     build:
@@ -24,6 +31,26 @@ services:
     networks:
       - app-network
     restart: unless-stopped
+
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      - POSTGRES_DB=${DATABASE_NAME}
+      - POSTGRES_USER=${DATABASE_ADMIN_USER}
+      - POSTGRES_PASSWORD=${DATABASE_ADMIN_PASS}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U avataris_user -d avataris"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+volumes:
+  postgres_data:
 
 networks:
   app-network:

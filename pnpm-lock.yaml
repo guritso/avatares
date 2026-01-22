@@ -66,6 +66,9 @@ importers:
       '@fastify/env':
         specifier: ^5.0.3
         version: 5.0.3
+      '@fastify/postgres':
+        specifier: ^6.0.2
+        version: 6.0.2(pg@8.17.2)
       '@fastify/sensible':
         specifier: ^6.0.0
         version: 6.0.4
@@ -411,6 +414,11 @@ packages:
 
   '@fastify/merge-json-schemas@0.2.1':
     resolution: {integrity: sha512-OA3KGBCy6KtIvLf8DINC5880o5iBlDX4SxzLQS8HorJAbqluzLRn80UXU0bxZn7UOFhFgpRJDasfwn9nG4FG4A==}
+
+  '@fastify/postgres@6.0.2':
+    resolution: {integrity: sha512-b8JKy/aNcz/iKzFEe0Qwx7xkk2lmcQXxylg6jOctYCpNW/shSJZunIhMrTI3J5GQQubtMmRGXEiwfKdq5h4LNQ==}
+    peerDependencies:
+      pg: '>=6.0.0'
 
   '@fastify/proxy-addr@5.1.0':
     resolution: {integrity: sha512-INS+6gh91cLUjB+PVHfu1UqcB76Sqtpyp7bnL+FYojhjygvOPA9ctiD/JDKsyD9Xgu4hUhCSJBPig/w7duNajw==}
@@ -2089,6 +2097,11 @@ snapshots:
   '@fastify/merge-json-schemas@0.2.1':
     dependencies:
       dequal: 2.0.3
+
+  '@fastify/postgres@6.0.2(pg@8.17.2)':
+    dependencies:
+      fastify-plugin: 5.1.0
+      pg: 8.17.2
 
   '@fastify/proxy-addr@5.1.0':
     dependencies:
