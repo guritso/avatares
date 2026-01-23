@@ -1,9 +1,12 @@
 {
   "extends": "fastify-tsconfig",
   "compilerOptions": {
-    "target": "esnext",
-    "outDir": "./dist",
+    "outDir": "dist",
     "sourceMap": true,
+    "moduleResolution": "NodeNext",
+    "module": "NodeNext",
+    "target": "ES2022",
+    "esModuleInterop": true,
     "paths": {
       "@common/*": ["../common/*"]
     }
