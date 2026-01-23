@@ -9,15 +9,15 @@
     "dev:server": "pnpm --filter ./server dev",
     "build": "pnpm --filter ./client build && pnpm --filter ./server build:ts",
     "build:client": "pnpm --filter ./client build",
-    "build:server": "pnpm --filter ./server build:ts"
+    "build:server": "pnpm --filter ./server build:ts",
+    "format": "npx prettier . --write"
   },
   "keywords": [],
   "author": "guritso",
   "license": "ISC",
   "packageManager": "pnpm@10.28.0",
-  "dependencies": {
-  },
   "devDependencies": {
-    "concurrently": "^9.1.2"
+    "concurrently": "^9.1.2",
+    "prettier": "^3.8.1"
   }
 }
