@@ -34,7 +34,7 @@ const options: FastifyEnvOptions = {
 };
 
 export default fp(async (fastify) => {
-  fastify.register(env, options)
+  fastify.register(env, options);
 });
 
 declare module 'fastify' {

@@ -1,6 +1,10 @@
 import { join } from 'node:path';
 import AutoLoad, { type AutoloadPluginOptions } from '@fastify/autoload';
-import type { FastifyPluginAsync, FastifyServerOptions } from 'fastify';
+import type {
+  FastifyPluginAsync,
+  FastifyServerOptions,
+  FastifyError,
+} from 'fastify';
 
 export interface AppOptions
   extends FastifyServerOptions, Partial<AutoloadPluginOptions> {}
@@ -11,8 +15,20 @@ const app: FastifyPluginAsync<AppOptions> = async (
   fastify,
   opts
 ): Promise<void> => {
-  // Place here your custom code!
+  // handler error custom code
+  fastify.setErrorHandler<FastifyError>((error, request, reply) => {
+    if (error.validation) {
+      fastify.log.info({ validation: error.validation }, error.message);
 
+      return reply.status(400).send({
+        status: 'error',
+        message: error.message,
+      });
+    }
+
+    fastify.log.error(error);
+    reply.send(error);
+  });
   // Do not touch the following lines
 
   // This loads all plugins defined in plugins
