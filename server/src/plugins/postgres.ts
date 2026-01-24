@@ -1,5 +1,5 @@
 import fp from 'fastify-plugin';
-import postgres, { PostgresPluginOptions } from '@fastify/postgres';
+import postgres, { type PostgresPluginOptions } from '@fastify/postgres';
 
 export default fp<PostgresPluginOptions>(async (fastify) => {
   const {

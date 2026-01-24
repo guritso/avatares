@@ -1,4 +1,4 @@
-import env, { FastifyEnvOptions } from '@fastify/env';
+import env, { type FastifyEnvOptions } from '@fastify/env';
 import path from 'path';
 
 import fp from 'fastify-plugin';
@@ -34,9 +34,7 @@ const options: FastifyEnvOptions = {
 };
 
 export default fp(async (fastify) => {
-  fastify.register(env, options).ready((err) => {
-    if (err) console.error(err);
-  });
+  fastify.register(env, options)
 });
 
 declare module 'fastify' {

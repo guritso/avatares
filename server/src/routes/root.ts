@@ -1,4 +1,4 @@
-import { FastifyPluginAsync } from 'fastify';
+import type { FastifyPluginAsync } from 'fastify';
 import type { RootResponse } from '@common/types/api';
 
 const root: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
