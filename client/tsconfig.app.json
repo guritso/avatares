@@ -22,9 +22,6 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "paths": {
-      "@common/*": ["../common/*"]
-    }
   },
-  "include": ["src", "../common"]
+  "include": ["src"]
 }

@@ -7,10 +7,6 @@ settings:
 importers:
 
   .:
-    dependencies:
-      '@sinclair/typebox':
-        specifier: ^0.34.48
-        version: 0.34.48
     devDependencies:
       concurrently:
         specifier: ^9.1.2
@@ -85,6 +81,9 @@ importers:
       '@fastify/sensible':
         specifier: ^6.0.0
         version: 6.0.4
+      '@sinclair/typebox':
+        specifier: ^0.34.48
+        version: 0.34.48
       argon2:
         specifier: ^0.44.0
         version: 0.44.0

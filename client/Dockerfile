@@ -3,14 +3,11 @@ FROM node:24-alpine AS builder
 
 WORKDIR /app
 
-COPY client/package.json pnpm-lock.yaml ./client/
-
-WORKDIR /app/client
+COPY client/package.json pnpm-lock.yaml ./
 
 RUN corepack enable
 RUN pnpm install --filter=avataris-client
 
-COPY common ../common
 COPY client .
 
 RUN pnpm build
@@ -19,7 +16,7 @@ RUN pnpm build
 
 FROM nginx:alpine AS nginx
 
-COPY --from=builder /app/client/dist /usr/share/nginx/html
+COPY --from=builder /app/dist /usr/share/nginx/html
 
 RUN rm /etc/nginx/conf.d/default.conf
 

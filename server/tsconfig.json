@@ -2,14 +2,15 @@
   "extends": "fastify-tsconfig",
   "compilerOptions": {
     "outDir": "dist",
+    "rootDir": ".",
     "sourceMap": true,
     "moduleResolution": "NodeNext",
     "module": "NodeNext",
     "target": "ES2022",
     "esModuleInterop": true,
     "paths": {
-      "@common/*": ["../common/*"]
+      "@src/*": ["./src/*"]
     }
   },
-  "include": ["src/**/*.ts", "../common/**/*.ts"]
+  "include": ["src/**/*.ts"]
 }

@@ -1,5 +1,5 @@
 import type { FastifyPluginAsync } from 'fastify';
-import type { RootResponse } from '@common/types/api';
+import type { RootResponse } from '@src/types/api.type';
 
 const root: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.get<{ Reply: RootResponse }>('/', async function (request, reply) {

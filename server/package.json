@@ -8,11 +8,11 @@
   },
   "scripts": {
     "test": "pnpm run build:ts && tsc -p test/tsconfig.json && c8 node --test -r ts-node/register \"test/**/*.ts\"",
-    "start": "fastify start -l info dist/server/src/app.js",
+    "start": "fastify start -l info dist/src/app.js",
     "build:ts": "rm -rf dist && tsc && tsc-alias",
     "watch:ts": "concurrently \"tsc -w\" \"tsc-alias -w\"",
     "dev": "pnpm run build:ts && concurrently -k -p \"[{name}]\" -n \"TypeScript,App\" -c \"yellow.bold,cyan.bold\" \"npm:watch:ts\" \"npm:dev:start\"",
-    "dev:start": "fastify start --ignore-watch=.ts$ -w -l info -P dist/server/src/app.js"
+    "dev:start": "fastify start --ignore-watch=.ts$ -w -l info -P dist/src/app.js"
   },
   "keywords": [],
   "author": "guritso",
@@ -24,6 +24,7 @@
     "@fastify/jwt": "^10.0.0",
     "@fastify/postgres": "^6.0.2",
     "@fastify/sensible": "^6.0.0",
+    "@sinclair/typebox": "^0.34.48",
     "argon2": "^0.44.0",
     "fastify": "^5.0.0",
     "fastify-cli": "^7.4.1",

@@ -1,4 +1,4 @@
-import type { RootResponse } from '@common/types/api';
+import type { RootResponse } from './types/api.type';
 import { useEffect, useState } from 'react';
 import './App.css';
 
