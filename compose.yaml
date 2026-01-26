@@ -3,8 +3,8 @@ services:
     build:
       context: .
       dockerfile: server/Dockerfile
-    ports:
-      - '3331:3331'
+  # ports:
+  #   - '3331:3331' // Exposed via client reverse proxy
     environment:
       - DATABASE_USER=${DATABASE_USER}
       - DATABASE_PASS=${DATABASE_PASS}
