@@ -6,7 +6,7 @@
     "sourceMap": true,
     "moduleResolution": "NodeNext",
     "module": "NodeNext",
-    "target": "ES2022",
+    "target": "ESnext",
     "esModuleInterop": true,
     "paths": {
       "@src/*": ["./src/*"]
