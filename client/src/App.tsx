@@ -1,54 +1,43 @@
-import type { RootResponse } from './types/api.type';
-import { useEffect, useState } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Login from './pages/Login';
+import Dashboard from './pages/Dashboard';
+import RequireAuth from './components/RequireAuth';
+import { AuthProvider } from './context/AuthContext';
 import './App.css';
 
 function App() {
-  const [apiData, setApiData] = useState<RootResponse | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const fetchApi = async () => {
-      try {
-        const response = await fetch('/api');
-        if (!response.ok) {
-          throw new Error(`Error: ${response.status}`);
-        }
-        const data = await response.json();
-        setApiData(data);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Error');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchApi();
-  }, []);
-
   return (
-    <div className="app-container">
-      <h1>Avataris</h1>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          {/* Rota pública */}
+          <Route path="/login" element={<Login />} />
 
-      <div className="api-section">
-        <h2>API Status:</h2>
-        {loading && <p>loading..</p>}
-        {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-        {apiData && (
-          <div className="api-data">
-            <p>
-              <strong>Status:</strong> {apiData.status}
-            </p>
-            <p>
-              <strong>Service:</strong> {apiData.service}
-            </p>
-            <p>
-              <strong>Timestamp:</strong> {apiData.timestamp}
-            </p>
-          </div>
-        )}
-      </div>
-    </div>
+          {/* Rota protegida */}
+          <Route
+            path="/dashboard"
+            element={
+              <RequireAuth>
+                <Dashboard />
+              </RequireAuth>
+            }
+          />
+
+          {/* Redirecionamento padrão - Tenta ir para o dashboard, o RequireAuth vai jogar pro login se precisar */}
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+
+          {/* 404 */}
+          <Route
+            path="*"
+            element={
+              <div style={{ padding: '2rem', color: 'var(--dark-text)' }}>
+                404 - Página não encontrada
+              </div>
+            }
+          />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 

@@ -1,23 +1,36 @@
 #root {
-  max-width: 1280px;
   margin: 0 auto;
-  padding: 2rem;
-  text-align: center;
+  width: 100%;
 }
 
 .app-container {
   width: 100%;
 }
 
+.card {
+  padding: 2rem;
+  border-radius: 5px;
+  background-color: var(--dark-card);
+  color: var(--dark-text);
+  border: 1px solid transparent;
+  transition: border-color 0.3s;
+}
+
+.card:hover {
+  border-color: var(--dark-accent);
+}
+
 .api-section {
   margin-top: 2rem;
   padding: 2rem;
-  border-radius: 8px;
-  background-color: #1a1a1a;
+  border-radius: 12px;
+  background-color: var(--dark-bg);
+  border: 1px solid var(--dark-card);
 }
 
 .api-section h2 {
   margin-bottom: 1rem;
+  color: var(--dark-highlight);
 }
 
 .api-data {
@@ -25,20 +38,26 @@
   max-width: 500px;
   margin: 0 auto;
   padding: 1rem;
-  border-radius: 4px;
-  background-color: #2a2a2a;
+  border-radius: 8px;
+  background-color: var(--dark-card);
+  color: var(--dark-highlight);
 }
 
 .api-data p {
   margin: 0.5rem 0;
 }
 
-@media (prefers-color-scheme: light) {
-  .api-section {
-    background-color: #f0f0f0;
-  }
+input {
+  background-color: var(--dark-card);
+  border: 1px solid var(--dark-text);
+  color: var(--dark-highlight);
+  border-radius: 6px;
+  padding: 0.8rem;
+  font-size: 1rem;
+}
 
-  .api-data {
-    background-color: #e0e0e0;
-  }
+input:focus {
+  outline: none;
+  border-color: var(--dark-accent);
+  box-shadow: 0 0 0 2px rgba(100, 233, 238, 0.2);
 }
