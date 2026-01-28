@@ -1,6 +1,6 @@
 import env, { type FastifyEnvOptions } from '@fastify/env';
 import path from 'path';
-
+import crypto from 'crypto';
 import fp from 'fastify-plugin';
 
 const options: FastifyEnvOptions = {
@@ -16,17 +16,34 @@ const options: FastifyEnvOptions = {
       },
       DATABASE_NAME: {
         type: 'string',
+        default: 'postgres',
       },
       DATABASE_HOST: {
         type: 'string',
+        default: 'localhost',
       },
       DATABASE_PORT: {
         type: 'number',
+        default: 5432,
       },
       JWT_SECRET: {
         type: 'string',
+        default: crypto.randomBytes(32).toString('hex'),
+      },
+      JWT_SESSION_EXPIRES_IN: {
+        type: 'string',
+        default: '7d',
+      },
+      ALLOW_REGISTRATION: {
+        type: 'boolean',
+        default: false,
       },
     },
+    required: [
+      'DATABASE_USER',
+      'DATABASE_PASS',
+    ],
+    additionalProperties: false,
   },
   dotenv: {
     path: path.resolve(process.cwd(), '..', '.env'),
@@ -46,6 +63,8 @@ declare module 'fastify' {
       DATABASE_HOST: string;
       DATABASE_PORT: number;
       JWT_SECRET: string;
+      JWT_SESSION_EXPIRES_IN: string;
+      ALLOW_REGISTRATION: boolean;
     };
   }
 }
