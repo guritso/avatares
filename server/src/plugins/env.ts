@@ -3,6 +3,8 @@ import path from 'path';
 import crypto from 'crypto';
 import fp from 'fastify-plugin';
 
+const jwt_default = crypto.randomBytes(32).toString('hex');
+
 const options: FastifyEnvOptions = {
   confKey: 'config',
   schema: {
@@ -28,7 +30,7 @@ const options: FastifyEnvOptions = {
       },
       JWT_SECRET: {
         type: 'string',
-        default: crypto.randomBytes(32).toString('hex'),
+        default: jwt_default,
       },
       JWT_SESSION_EXPIRES_IN: {
         type: 'string',
