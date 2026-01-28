@@ -19,7 +19,7 @@ export default function RequireAuth({ children }: { children: JSX.Element }) {
           color: 'var(--dark-text)',
         }}
       >
-        Carregando...
+        loading...
       </div>
     );
   }

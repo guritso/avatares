@@ -1,9 +1,9 @@
 :root {
   --dark-bg: #0f0e0e;
-  --dark-card: #2d2e2e;
+  --dark-card: #202020;
   --dark-text: #fbf5f3;
   --dark-accent: #716969;
-  --dark-highlight: #339989;
+  --dark-highlight: #b8ac9c;
 
   font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
   line-height: 1.5;
@@ -41,23 +41,86 @@ h1 {
 }
 
 button {
-  border-radius: 8px;
-  border: 1px solid var(--dark-text);
+  border-radius: 3px;
+  border: 1px solid var(--dark-accent);
   padding: 0.6em 1.2em;
   font-size: 1em;
   font-weight: 500;
   font-family: inherit;
-  background-color: var(--dark-card);
-  color: var(--dark-highlight);
+  background-color: var(--dark-accent);
+  color: var(--dark-bg);
   cursor: pointer;
   transition: all 0.25s;
 }
 button:hover {
   border-color: var(--dark-accent);
-  background-color: var(--dark-bg);
-  color: var(--dark-accent);
+  transform: scale(1.01);
 }
 button:focus,
 button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
+  outline: 1px solid var(--dark-accent);
+  outline-offset: 2px;
+}
+
+/* Merged from App.css */
+#root {
+  margin: 0 auto;
+  width: 100%;
+}
+
+.app-container {
+  width: 100%;
+}
+
+.card {
+  padding: 2rem;
+  border-radius: 5px;
+  background-color: var(--dark-card);
+  color: var(--dark-text);
+  transition: border-color 0.3s;
+}
+
+.api-section {
+  margin-top: 2rem;
+  padding: 2rem;
+  border-radius: 12px;
+  background-color: var(--dark-bg);
+  border: 1px solid var(--dark-card);
+}
+
+.api-section h2 {
+  margin-bottom: 1rem;
+  color: var(--dark-highlight);
+}
+
+.api-data {
+  text-align: left;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 1rem;
+  border-radius: 8px;
+  background-color: var(--dark-card);
+  color: var(--dark-highlight);
+}
+
+.api-data p {
+  margin: 0.5rem 0;
+}
+
+input {
+  background-color: var(--dark-card);
+  border: 1px solid var(--dark-accent);
+  color: var(--dark-highlight);
+  border-radius: 4px;
+  padding: 0.8rem;
+  font-size: 1rem;
+  transition:
+    border-color 0.3s,
+    box-shadow 0.3s;
+}
+
+input:focus {
+  outline: none;
+  border-color: var(--dark-accent);
+  box-shadow: 0 0 0 2px rgba(113, 105, 105, 0.3);
 }

@@ -21,7 +21,7 @@ export default function Login() {
       await login(username, password);
       navigate(from, { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha no login');
+      setError(err instanceof Error ? err.message : 'Failed to login');
     }
   };
 
@@ -49,16 +49,6 @@ export default function Login() {
         <h1 style={{ marginTop: 0, textAlign: 'center', fontSize: '2.5rem' }}>
           Avataris
         </h1>
-        <p
-          style={{
-            color: 'var(--dark-text)',
-            textAlign: 'center',
-            marginBottom: '2rem',
-            opacity: 0.8,
-          }}
-        >
-          Acesse seu painel
-        </p>
 
         {error && (
           <div
@@ -70,7 +60,6 @@ export default function Login() {
               marginBottom: '1rem',
               textAlign: 'center',
               fontSize: '0.9rem',
-              border: '1px solid rgba(255, 107, 107, 0.3)',
             }}
           >
             {error}
@@ -84,7 +73,7 @@ export default function Login() {
           <div>
             <input
               type="text"
-              placeholder="Nome de usuário"
+              placeholder="Username:"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               required
@@ -94,7 +83,7 @@ export default function Login() {
           <div>
             <input
               type="password"
-              placeholder="Senha"
+              placeholder="Password:"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -112,9 +101,22 @@ export default function Login() {
               position: 'relative',
             }}
           >
-            {isLoading ? 'Entrando...' : 'Entrar'}
+            {isLoading ? 'logging...' : 'login'}
           </button>
         </form>
+        <p
+          style={{
+            color: 'var(--dark-text)',
+            textAlign: 'center',
+            marginTop: '1rem',
+            opacity: 0.8,
+            fontSize: '0.9rem',
+          }}
+        >
+          Don't have an account?
+          <br />
+          <a href="/register">Register</a>
+        </p>
       </div>
     </div>
   );
