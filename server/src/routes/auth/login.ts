@@ -44,9 +44,6 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
             id: userData.id,
             username: userData.username,
             email: userData.email,
-          },
-          {
-            key: fastify.config.JWT_SECRET,
           }
         );
 
