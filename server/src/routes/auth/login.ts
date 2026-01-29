@@ -47,7 +47,6 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           },
           {
             key: fastify.config.JWT_SECRET,
-            expiresIn: '1d',
           }
         );
 
