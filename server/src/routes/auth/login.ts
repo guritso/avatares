@@ -64,7 +64,7 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           [userData.id]
         );
 
-        return { status: 'ok', token };
+        return { status: 'ok', message: "Authenticated" };
       } finally {
         client.release();
       }
