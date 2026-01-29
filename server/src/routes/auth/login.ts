@@ -52,7 +52,7 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           secure: true,
           sameSite: 'strict',
           path: '/',
-          maxAge: 24 * 60 * 60,
+          maxAge: 7 * 24 * 60 * 60, // 7 days
         });
 
         await client.query(
