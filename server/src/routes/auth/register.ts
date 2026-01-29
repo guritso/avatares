@@ -11,6 +11,16 @@ const register: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
       },
     },
     async function (request, reply) {
+      const allowRegistration = fastify.config.ALLOW_REGISTRATION;
+
+      if (allowRegistration === false) {
+        reply.code(403);
+        return {
+          status: 'error',
+          message: 'Registration is disabled, contact the administrator',
+        }
+      }
+
       const { username, password, email } = request.body;
       const client = await fastify.pg.connect();
 
