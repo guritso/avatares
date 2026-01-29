@@ -2,32 +2,12 @@
 
 Full-stack project with React (Vite) frontend and Fastify backend.
 
-## Environment Variables
+## Setup
 
-### Required
-
-| Variable | Description |
-|----------|-------------|
-| `DATABASE_USER` | PostgreSQL app user |
-| `DATABASE_PASS` | PostgreSQL app password |
-
-### Optional
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `DATABASE_NAME` | `postgres` | Database name |
-| `DATABASE_HOST` | `localhost` | Database host |
-| `DATABASE_PORT` | `5432` | Database port |
-| `JWT_SECRET` | random | Secret for JWT signing |
-| `JWT_SESSION_EXPIRES_IN` | `7d` | JWT expiration time |
-| `ALLOW_REGISTRATION` | `false` | Enable user registration |
-
-### Docker only
-
-| Variable | Description |
-|----------|-------------|
-| `DATABASE_ADMIN_USER` | PostgreSQL admin user |
-| `DATABASE_ADMIN_PASS` | PostgreSQL admin password |
+```bash
+# copy and define the variables
+cp .env.example .env
+```
 
 ## Development
 
