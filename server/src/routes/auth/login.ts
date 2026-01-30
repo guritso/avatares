@@ -54,7 +54,7 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
         reply.setCookie('auth_token', token, {
           httpOnly: true,
           secure: true,
-          sameSite: 'strict',
+          sameSite: 'lax',
           path: '/',
           maxAge,
         });
