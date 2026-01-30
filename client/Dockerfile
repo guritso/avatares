@@ -14,6 +14,6 @@ RUN pnpm build
 FROM nginx:alpine
 RUN rm /etc/nginx/conf.d/default.conf
 COPY client/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build-env /app/build/client /usr/share/nginx/html
 WORKDIR /usr/share/nginx/html
+COPY --from=build-env /app/build/client .
 EXPOSE 80
