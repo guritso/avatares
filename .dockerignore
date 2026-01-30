@@ -4,6 +4,7 @@
 .nyc_output
 coverage
 **/*.log
+**/react-router
 
 # Environment and configuration files
 .env
@@ -51,3 +52,6 @@ temp
 
 # pnpm files
 .pnpm-store
+
+# docs
+**/README.md

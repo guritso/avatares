@@ -5,6 +5,9 @@
 coverage
 **/*.log
 
+# React Router
+**/.react-router/
+
 # Environment and configuration files
 .env
 .env.local
