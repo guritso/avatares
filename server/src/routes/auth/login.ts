@@ -1,6 +1,7 @@
 import { LoginSchema, type LoginType } from '@src/types/auth.type';
 import type { FastifyPluginAsync } from 'fastify';
 import { verify } from 'argon2';
+import ms, { type StringValue } from 'ms'
 
 const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.post<{ Body: LoginType }>(
@@ -47,12 +48,15 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           }
         );
 
+        const jwtMs = fastify.config.JWT_SESSION_EXPIRES_IN;
+        const maxAge = ms(jwtMs as StringValue) / 1000;
+
         reply.setCookie('auth_token', token, {
           httpOnly: true,
           secure: true,
           sameSite: 'strict',
           path: '/',
-          maxAge: 7 * 24 * 60 * 60, // 7 days
+          maxAge,
         });
 
         await client.query(
