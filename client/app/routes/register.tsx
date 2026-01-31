@@ -2,6 +2,7 @@ import type { Route } from "./+types/register";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
+import { Logo } from "../components/Logo";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -43,7 +44,7 @@ export default function Register() {
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <div className="inline-flex items-center gap-2 mb-2">
-            <div className="w-3 h-3 bg-emerald-500" />
+            <Logo className="w-5 h-5 text-emerald-500" />
             <span className="text-lg tracking-tight font-medium text-neutral-100">
               AVATARES
             </span>

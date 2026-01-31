@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import type { Avatar } from "../types";
+import { Logo } from "../components/Logo";
 
 export function meta({}: Route.MetaArgs) {
   return [
@@ -108,7 +109,7 @@ export default function Dashboard() {
       <header className="border-b border-neutral-800">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="w-3 h-3 bg-emerald-500" />
+            <Logo className="w-5 h-5 text-emerald-500" />
             <span className="text-lg tracking-tight font-medium text-neutral-100">AVATARES</span>
           </div>
           <div className="flex items-center gap-4">
