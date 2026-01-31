@@ -18,7 +18,7 @@ const register: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
         return {
           status: 'error',
           message: 'Registration is disabled, contact the administrator',
-        }
+        };
       }
 
       const { username, password, email } = request.body;

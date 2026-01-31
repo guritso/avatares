@@ -1,4 +1,4 @@
-import "./app.css";
+import './app.css';
 import {
   isRouteErrorResponse,
   Links,
@@ -6,16 +6,16 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
-} from "react-router";
-import "@fontsource/ibm-plex-mono/400.css";
-import "@fontsource/ibm-plex-mono/500.css";
-import "@fontsource/ibm-plex-mono/600.css";
+} from 'react-router';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-mono/600.css';
 
-import type { Route } from "./+types/root";
-import { AuthProvider } from "./contexts/AuthContext";
+import type { Route } from './+types/root';
+import { AuthProvider } from './contexts/AuthContext';
 
 export const links: Route.LinksFunction = () => [
-  { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+  { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -45,15 +45,15 @@ export default function App() {
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let message = "Oops!";
-  let details = "An unexpected error occurred.";
+  let message = 'Oops!';
+  let details = 'An unexpected error occurred.';
   let stack: string | undefined;
 
   if (isRouteErrorResponse(error)) {
-    message = error.status === 404 ? "404" : "Error";
+    message = error.status === 404 ? '404' : 'Error';
     details =
       error.status === 404
-        ? "The requested page could not be found."
+        ? 'The requested page could not be found.'
         : error.statusText || details;
   } else if (import.meta.env.DEV && error && error instanceof Error) {
     details = error.message;

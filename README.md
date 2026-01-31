@@ -26,15 +26,11 @@ pnpm build:client   # Build client only
 pnpm build:server   # Build server only
 ```
 
-
-
 ## Docker
 
 ```bash
 docker-compose up -d --build
 ```
-
-
 
 ## API
 

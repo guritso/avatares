@@ -1,7 +1,7 @@
 import { LoginSchema, type LoginType } from '@src/types/auth.type';
 import type { FastifyPluginAsync } from 'fastify';
 import { verify } from 'argon2';
-import ms, { type StringValue } from 'ms'
+import ms, { type StringValue } from 'ms';
 
 const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.post<{ Body: LoginType }>(
@@ -40,13 +40,11 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           };
         }
 
-        const token = fastify.jwt.sign(
-          {
-            id: userData.id,
-            username: userData.username,
-            email: userData.email,
-          }
-        );
+        const token = fastify.jwt.sign({
+          id: userData.id,
+          username: userData.username,
+          email: userData.email,
+        });
 
         const jwtMs = fastify.config.JWT_SESSION_EXPIRES_IN;
         const maxAge = ms(jwtMs as StringValue) / 1000;
@@ -64,7 +62,7 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           [userData.id]
         );
 
-        return { status: 'ok', message: "Authenticated" };
+        return { status: 'ok', message: 'Authenticated' };
       } finally {
         client.release();
       }
