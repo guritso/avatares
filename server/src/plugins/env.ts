@@ -41,12 +41,15 @@ const options: FastifyEnvOptions = {
         default: false,
       },
     },
-    required: [
-      'DATABASE_USER',
-      'DATABASE_PASS',
-    ],
+    required: ['DATABASE_USER', 'DATABASE_PASS'],
     additionalProperties: false,
   },
+  data: Object.fromEntries(
+    Object.entries(process.env).map(([key, value]) => [
+      key,
+      value === '' ? undefined : value,
+    ])
+  ),
   dotenv: {
     path: path.resolve(process.cwd(), '..', '.env'),
   },
