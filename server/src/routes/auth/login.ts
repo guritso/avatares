@@ -1,4 +1,4 @@
-import { LoginSchema, type LoginType } from '@src/types/auth.type';
+import type { LoginType } from '@src/types/auth.type';
 import type { FastifyPluginAsync } from 'fastify';
 import { verify } from 'argon2';
 import ms, { type StringValue } from 'ms';
@@ -6,11 +6,6 @@ import ms, { type StringValue } from 'ms';
 const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.post<{ Body: LoginType }>(
     '/login',
-    {
-      schema: {
-        body: LoginSchema,
-      },
-    },
     async function (request, reply) {
       const { username, password } = request.body;
 
