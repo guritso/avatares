@@ -22,7 +22,7 @@ const options: FastifyEnvOptions = {
       },
       DATABASE_HOST: {
         type: 'string',
-        default: 'localhost',
+        default: 'postgres',
       },
       DATABASE_PORT: {
         type: 'number',
