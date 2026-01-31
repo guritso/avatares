@@ -18,6 +18,15 @@ export default function Register() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+
+  const hasMinLength = password.length >= 8;
+  const hasMaxLength = password.length <= 32;
+  const hasUppercase = /[A-Z]/.test(password);
+  const hasLowercase = /[a-z]/.test(password);
+  const hasNumber = /\d/.test(password);
+  const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -126,6 +135,8 @@ export default function Register() {
                 maxLength={32}
                 pattern="^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).*$"
                 autoComplete="new-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="w-full bg-neutral-900 border border-neutral-800 px-3 py-2.5 text-sm text-neutral-200 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition-colors pr-10"
                 placeholder="••••••••"
               />
@@ -172,9 +183,20 @@ export default function Register() {
                 )}
               </button>
             </div>
-            <p className="text-xs text-neutral-600">
-              8-32 chars, uppercase, lowercase, number
-            </p>
+            <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+              <span className={hasMinLength && hasMaxLength ? 'text-emerald-500' : 'text-neutral-600'}>
+                {hasMinLength && hasMaxLength ? '✓' : '○'} 8-32 chars
+              </span>
+              <span className={hasUppercase ? 'text-emerald-500' : 'text-neutral-600'}>
+                {hasUppercase ? '✓' : '○'} uppercase
+              </span>
+              <span className={hasLowercase ? 'text-emerald-500' : 'text-neutral-600'}>
+                {hasLowercase ? '✓' : '○'} lowercase
+              </span>
+              <span className={hasNumber ? 'text-emerald-500' : 'text-neutral-600'}>
+                {hasNumber ? '✓' : '○'} number
+              </span>
+            </div>
           </div>
 
           <div className="space-y-1">
@@ -193,6 +215,8 @@ export default function Register() {
                 minLength={8}
                 maxLength={32}
                 autoComplete="new-password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
                 className="w-full bg-neutral-900 border border-neutral-800 px-3 py-2.5 text-sm text-neutral-200 placeholder-neutral-600 focus:outline-none focus:border-neutral-600 transition-colors pr-10"
                 placeholder="••••••••"
               />
@@ -239,9 +263,11 @@ export default function Register() {
                 )}
               </button>
             </div>
-            <p className="text-xs text-neutral-600">
-              Re-enter your password to confirm
-            </p>
+            <div className="text-xs">
+              <span className={passwordsMatch ? 'text-emerald-500' : 'text-neutral-600'}>
+                {passwordsMatch ? '✓' : '○'} passwords match
+              </span>
+            </div>
           </div>
 
           <button
