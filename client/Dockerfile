@@ -2,7 +2,7 @@ FROM node:24-alpine as install-env
 COPY ./client/package.json pnpm-lock.yaml /app/
 WORKDIR /app
 RUN corepack enable
-RUN pnpm install --filter=avataris-client
+RUN pnpm install --filter=avatares-client
 
 FROM node:24-alpine as build-env
 COPY --from=install-env /app/node_modules /app/node_modules

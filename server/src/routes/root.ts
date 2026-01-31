@@ -6,7 +6,7 @@ const root: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
     return {
       status: 'ok',
       timestamp: new Date().toISOString(),
-      service: 'avataris-server',
+      service: 'avatares-server',
     };
   });
 };

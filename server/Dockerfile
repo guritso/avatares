@@ -11,7 +11,7 @@ WORKDIR /build
 COPY server/package.json pnpm-lock.yaml ./
 
 RUN corepack enable
-RUN pnpm install --filter=avataris-server
+RUN pnpm install --filter=avatares-server
 
 COPY server .
 
@@ -26,7 +26,7 @@ COPY --from=builder /build/pnpm-lock.yaml ./
 COPY --from=builder /build/dist ./dist
 
 RUN corepack enable
-RUN pnpm install --filter=avataris-server --prod
+RUN pnpm install --filter=avatares-server --prod
 
 RUN apk add --no-cache curl
 

@@ -1,4 +1,4 @@
-# Avataris
+# Avatares
 
 Full-stack project with React (Vite) frontend and Fastify backend.
 

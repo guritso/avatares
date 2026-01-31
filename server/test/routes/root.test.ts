@@ -11,6 +11,6 @@ test('root endpoint returns ok', async (t) => {
 
   const payload = JSON.parse(res.payload);
   assert.equal(payload.status, 'ok');
-  assert.equal(payload.service, 'avataris-server');
+  assert.equal(payload.service, 'avatares-server');
   assert.ok(payload.timestamp);
 });
