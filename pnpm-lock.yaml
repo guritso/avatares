@@ -54,9 +54,6 @@ importers:
       '@types/react-dom':
         specifier: ^19.2.3
         version: 19.2.3(@types/react@19.2.8)
-      ibm-plex-mono:
-        specifier: link:@types/@fontsource/ibm-plex-mono
-        version: link:@types/@fontsource/ibm-plex-mono
       tailwindcss:
         specifier: ^4.1.13
         version: 4.1.18
