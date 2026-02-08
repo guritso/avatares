@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "concurrently -k -s first \"pnpm --filter ./server dev\" \"pnpm --filter ./client dev\"",
+    "dev": "concurrently -k -s first \"pnpm --filter ./server dev\" \"sleep 2 && pnpm --filter ./client dev\"",
     "dev:client": "pnpm --filter ./client dev",
     "dev:server": "pnpm --filter ./server dev",
     "build": "pnpm --filter ./client build && pnpm --filter ./server build:ts",
