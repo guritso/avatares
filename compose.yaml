@@ -14,9 +14,11 @@ services:
       - JWT_SESSION_EXPIRES_IN=${JWT_SESSION_EXPIRES_IN}
       - ALLOW_REGISTRATION=${ALLOW_REGISTRATION}
       - JWT_SECRET=${JWT_SECRET}
-      - NODE_ENV=production
+      - NODE_ENV=development
       - PORT=3331
       - HOST=0.0.0.0
+    volumes:
+      - app_images:/app/uploads
     networks:
       - app-network
     restart: unless-stopped
@@ -28,7 +30,7 @@ services:
     ports:
       - '3332:80'
     environment:
-      - NODE_ENV=production
+      - NODE_ENV=development
     networks:
       - app-network
     restart: unless-stopped
@@ -40,10 +42,8 @@ services:
       start_period: 10s
 
   postgres:
-    build:
-      context: .
-      dockerfile: server/Dockerfile
-      target: initsql
+    container_name: avatares-postgres
+    image: postgres:18-alpine
     environment:
       - POSTGRES_DB=${DATABASE_NAME}
       - POSTGRES_USER=${DATABASE_ADMIN_USER}
@@ -65,7 +65,8 @@ services:
       retries: 5
       start_period: 10s
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres_data:/var/lib/postgresql
+      - ./server/db/init.sql:/docker-entrypoint-initdb.d/init.sql
     ports:
       - '5432:5432'
     networks:
@@ -73,6 +74,7 @@ services:
 
 volumes:
   postgres_data:
+  app_images:
 
 networks:
   app-network:

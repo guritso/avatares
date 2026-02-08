@@ -1,9 +1,3 @@
-FROM postgres:18-alpine AS initsql
-
-WORKDIR /docker-entrypoint-initdb.d
-
-COPY server/db/init.sql .
-
 FROM node:24-alpine AS builder
 
 WORKDIR /build
