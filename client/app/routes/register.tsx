@@ -26,7 +26,8 @@ export default function Register() {
   const hasUppercase = /[A-Z]/.test(password);
   const hasLowercase = /[a-z]/.test(password);
   const hasNumber = /\d/.test(password);
-  const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
+  const passwordsMatch =
+    password === confirmPassword && confirmPassword.length > 0;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -184,16 +185,32 @@ export default function Register() {
               </button>
             </div>
             <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
-              <span className={hasMinLength && hasMaxLength ? 'text-emerald-500' : 'text-neutral-600'}>
+              <span
+                className={
+                  hasMinLength && hasMaxLength
+                    ? 'text-emerald-500'
+                    : 'text-neutral-600'
+                }
+              >
                 {hasMinLength && hasMaxLength ? '✓' : '○'} 8-32 chars
               </span>
-              <span className={hasUppercase ? 'text-emerald-500' : 'text-neutral-600'}>
+              <span
+                className={
+                  hasUppercase ? 'text-emerald-500' : 'text-neutral-600'
+                }
+              >
                 {hasUppercase ? '✓' : '○'} uppercase
               </span>
-              <span className={hasLowercase ? 'text-emerald-500' : 'text-neutral-600'}>
+              <span
+                className={
+                  hasLowercase ? 'text-emerald-500' : 'text-neutral-600'
+                }
+              >
                 {hasLowercase ? '✓' : '○'} lowercase
               </span>
-              <span className={hasNumber ? 'text-emerald-500' : 'text-neutral-600'}>
+              <span
+                className={hasNumber ? 'text-emerald-500' : 'text-neutral-600'}
+              >
                 {hasNumber ? '✓' : '○'} number
               </span>
             </div>
@@ -224,7 +241,9 @@ export default function Register() {
                 type="button"
                 onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-600 hover:text-neutral-400 transition-colors"
-                aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
+                aria-label={
+                  showConfirmPassword ? 'Hide password' : 'Show password'
+                }
               >
                 {showConfirmPassword ? (
                   <svg
@@ -264,7 +283,11 @@ export default function Register() {
               </button>
             </div>
             <div className="text-xs">
-              <span className={passwordsMatch ? 'text-emerald-500' : 'text-neutral-600'}>
+              <span
+                className={
+                  passwordsMatch ? 'text-emerald-500' : 'text-neutral-600'
+                }
+              >
                 {passwordsMatch ? '✓' : '○'} passwords match
               </span>
             </div>
