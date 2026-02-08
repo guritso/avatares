@@ -1,32 +1,21 @@
-FROM node:24-alpine AS builder
-
-WORKDIR /build
-
-COPY server/package.json pnpm-lock.yaml ./
-
+FROM node:24-alpine AS install-env
+COPY ./server/package.json pnpm-lock.yaml /app/
+WORKDIR /app
 RUN corepack enable
 RUN pnpm install --filter=avatares-server
 
-COPY server .
-
+FROM node:24-alpine AS build-env
+COPY --from=install-env /app/node_modules /app/node_modules
+COPY ./server /app
+WORKDIR /app
+RUN corepack enable
 RUN pnpm build:ts
 
-FROM node:24-alpine AS runner
-
+FROM node:24-alpine AS run-env
+COPY --from=install-env /app/package.json /app/pnpm-lock.yaml /app/
+COPY --from=build-env /app/dist /app/dist
 WORKDIR /app
-
-COPY --from=builder /build/package.json ./
-COPY --from=builder /build/pnpm-lock.yaml ./
-COPY --from=builder /build/dist ./dist
-
 RUN corepack enable
 RUN pnpm install --filter=avatares-server --prod
-
-RUN apk add --no-cache curl
-
-HEALTHCHECK --interval=30s --timeout=10s --start-period=10s --retries=3 \
-  CMD curl -f http://localhost:3331/api || exit 1
-
-EXPOSE 3331
 
 CMD ["pnpm", "start"]
