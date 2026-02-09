@@ -18,7 +18,7 @@ CREATE TABLE IF NOT EXISTS public.users (
 -- ceate table for avatars
 CREATE TABLE IF NOT EXISTS public.avatars (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES public.users(id),
+  user_id UUID NOT NULL,
   image_url TEXT NOT NULL,
   mime_type TEXT NOT NULL,
   size INTEGER NOT NULL,
@@ -26,6 +26,12 @@ CREATE TABLE IF NOT EXISTS public.avatars (
   height INTEGER NOT NULL,
   is_current BOOLEAN NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
+
+  CONSTRAINT fk_user
+    FOREIGN KEY(user_id) 
+    REFERENCES public.users(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
 );
 
 -- create app_write role and add permissions
