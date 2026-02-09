@@ -8,6 +8,7 @@ CREATE TABLE IF NOT EXISTS public.users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   username TEXT NOT NULL UNIQUE,
   email TEXT NOT NULL UNIQUE,
+  email_hash TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
   last_login TIMESTAMPTZ,
   updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,

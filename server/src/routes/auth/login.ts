@@ -37,6 +37,7 @@ const login: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
         id: userData.id,
         username: userData.username,
         email: userData.email,
+        email_hash: userData.email_hash,
       });
 
       const jwtMs = fastify.config.JWT_SESSION_EXPIRES_IN;

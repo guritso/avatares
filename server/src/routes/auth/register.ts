@@ -1,6 +1,7 @@
 import { RegisterSchema, type RegisterType } from '@src/types/auth.type';
 import type { FastifyPluginAsync } from 'fastify';
 import { hash } from 'argon2';
+import crypto from 'crypto';
 
 const register: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.post<{ Body: RegisterType }>(
@@ -26,21 +27,22 @@ const register: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
 
       try {
         const passwordHash = await hash(password);
+        const emailHash = crypto.createHash('sha256').update(email).digest('hex');
         const newUser = await client.query(
           `
-          INSERT INTO users (username, email, password_hash)
-            VALUES ($1, $2, $3)
-            RETURNING id, username, email
+          INSERT INTO users (username, email, email_hash, password_hash)
+            VALUES ($1, $2, $3, $4)
+            RETURNING id, username, email, email_hash
           `,
-          [username, email, passwordHash]
+          [username, email, emailHash, passwordHash]
         );
 
         return {
           status: 'ok',
+          message: 'User registered successfully',
           id: newUser.rows[0].id,
           username: newUser.rows[0].username,
           email: newUser.rows[0].email,
-          message: 'User registered successfully',
         };
       } catch (error: any) {
         fastify.log.error(error);

@@ -15,9 +15,9 @@ const me: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
 
     const userData: MeResponse = fastify.jwt.verify(authToken);
 
-    const { id, username, email } = userData;
+    const { id, username, email, email_hash } = userData;
 
-    if (!userData.username || !userData.email || !userData.id) {
+    if (!id || !username || !email || !email_hash) {
       reply.status(401);
       return {
         status: 'error',
@@ -31,6 +31,7 @@ const me: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
         id,
         username,
         email,
+        email_hash,
       },
     };
   });
