@@ -40,6 +40,7 @@ logs
 # Local databases
 *.sqlite
 *.db
+**uploads/
 
 # Temporary files
 tmp

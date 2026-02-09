@@ -47,9 +47,20 @@ const app: FastifyPluginAsync<AppOptions> = async (
   // eslint-disable-next-line no-void
   void fastify.register(AutoLoad, {
     dir: join(__dirname, 'routes'),
+    ignorePattern: /^.*\/public\/.*$/,
     options: {
       ...opts,
       prefix: '/api',
+    },
+  });
+
+  // Public routes (no /api prefix)
+  // eslint-disable-next-line no-void
+  void fastify.register(AutoLoad, {
+    dir: join(__dirname, 'routes', 'public'),
+    options: {
+      ...opts,
+      prefix: '/avatar',
     },
   });
 };
