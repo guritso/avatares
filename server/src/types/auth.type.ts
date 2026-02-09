@@ -8,7 +8,7 @@ const username = {
 
 const password = {
   minLength: 8,
-  maxLength: 32,
+  maxLength: 64,
   pattern: '^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)',
 };
 
