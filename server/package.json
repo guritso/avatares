@@ -12,7 +12,7 @@
     "build:ts": "rm -rf dist && tsc && tsc-alias",
     "watch:ts": "concurrently \"tsc -w\" \"tsc-alias -w\"",
     "dev": "pnpm run build:ts && concurrently -k -p \"[{name}]\" -n \"TypeScript,App\" -c \"yellow.bold,cyan.bold\" \"npm:watch:ts\" \"npm:dev:start\"",
-    "dev:start": "fastify start --ignore-watch=.ts$ -w -l info -P dist/src/app.js"
+    "dev:start": "fastify start --ignore-watch='.ts$|uploads' -w -l info -P dist/src/app.js"
   },
   "keywords": [],
   "author": "guritso",
