@@ -13,6 +13,102 @@ export function meta({}: Route.MetaArgs) {
   ];
 }
 
+const UploadIcon = () => (
+  <svg
+    className="w-5 h-5"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"
+    />
+  </svg>
+);
+
+const CheckIcon = () => (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={3}
+      d="M5 13l4 4L19 7"
+    />
+  </svg>
+);
+
+const CopyIcon = () => (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"
+    />
+  </svg>
+);
+
+const DownloadIcon = () => (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"
+    />
+  </svg>
+);
+
+const TrashIcon = () => (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"
+    />
+  </svg>
+);
+
+const CloseIcon = () => (
+  <svg
+    className="w-4 h-4"
+    fill="none"
+    stroke="currentColor"
+    viewBox="0 0 24 24"
+  >
+    <path
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth={2}
+      d="M6 18L18 6M6 6l12 12"
+    />
+  </svg>
+);
+
 export default function Dashboard() {
   const { user, logout, loading: authLoading } = useAuth();
   const navigate = useNavigate();
@@ -24,19 +120,19 @@ export default function Dashboard() {
     progress: 0,
     status: 'idle',
   });
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [downloadedId, setDownloadedId] = useState<string | null>(null);
+  const [copiedPublic, setCopiedPublic] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const currentAvatar = avatars.find((a) => a.isCurrent);
   const totalAvatars = avatars.length;
   const totalStorage = avatars.reduce((acc, a) => acc + a.size, 0);
 
-  // Fetch avatars from API
   const fetchAvatars = useCallback(async () => {
     try {
       setError(null);
-      const response = await fetch('/api/avatars', {
-        credentials: 'include',
-      });
+      const response = await fetch('/api/avatars', { credentials: 'include' });
 
       if (!response.ok) {
         if (response.status === 401) {
@@ -75,9 +171,8 @@ export default function Dashboard() {
     navigate('/login');
   };
 
-  // Delete avatar
   const handleDelete = async (id: string) => {
-    if (!confirm('Delete this avatar permanently?')) return;
+    if (!confirm('Delete this avatar?')) return;
 
     try {
       const response = await fetch(`/api/avatars/${id}`, {
@@ -85,17 +180,14 @@ export default function Dashboard() {
         credentials: 'include',
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to delete avatar');
-      }
-
+      if (!response.ok) throw new Error('Failed to delete');
       setAvatars(avatars.filter((a) => a.id !== id));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error deleting avatar');
+      setError(err instanceof Error ? err.message : 'Error deleting');
+      setTimeout(() => setError(null), 3000);
     }
   };
 
-  // Set avatar as current
   const handleSetCurrent = async (id: string) => {
     try {
       const response = await fetch(`/api/avatars/${id}/current`, {
@@ -103,13 +195,11 @@ export default function Dashboard() {
         credentials: 'include',
       });
 
-      if (!response.ok) {
-        throw new Error('Failed to set avatar as current');
-      }
-
+      if (!response.ok) throw new Error('Failed to set current');
       setAvatars(avatars.map((a) => ({ ...a, isCurrent: a.id === id })));
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Error setting avatar');
+      setError(err instanceof Error ? err.message : 'Error');
+      setTimeout(() => setError(null), 3000);
     }
   };
 
@@ -130,36 +220,29 @@ export default function Dashboard() {
     if (e.target.files) handleUpload(e.target.files);
   };
 
-  // Upload avatar
   const handleUpload = async (files: FileList) => {
     const file = files[0];
     if (!file) return;
 
-    // Validate file type
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
     if (!allowedTypes.includes(file.type)) {
       setUploadProgress({
         progress: 0,
         status: 'error',
-        message: 'Invalid file type. Allowed: PNG, JPG, GIF',
+        message: 'PNG, JPG, GIF only',
       });
       setTimeout(
         () => setUploadProgress({ progress: 0, status: 'idle' }),
-        3000
+        2500
       );
       return;
     }
 
-    // Validate file size (5MB max)
     if (file.size > 5 * 1024 * 1024) {
-      setUploadProgress({
-        progress: 0,
-        status: 'error',
-        message: 'File too large. Maximum size: 5MB',
-      });
+      setUploadProgress({ progress: 0, status: 'error', message: 'Max 5MB' });
       setTimeout(
         () => setUploadProgress({ progress: 0, status: 'idle' }),
-        3000
+        2500
       );
       return;
     }
@@ -170,26 +253,23 @@ export default function Dashboard() {
       const formData = new FormData();
       formData.append('file', file);
 
-      // Create XMLHttpRequest for progress tracking
       const xhr = new XMLHttpRequest();
-
       const uploadPromise = new Promise<AvatarApiResponse>(
         (resolve, reject) => {
           xhr.upload.addEventListener('progress', (e) => {
             if (e.lengthComputable) {
-              const progress = Math.round((e.loaded / e.total) * 100);
-              setUploadProgress({ progress, status: 'uploading' });
+              setUploadProgress({
+                progress: Math.round((e.loaded / e.total) * 100),
+                status: 'uploading',
+              });
             }
           });
 
           xhr.addEventListener('load', () => {
             if (xhr.status >= 200 && xhr.status < 300) {
               const data = JSON.parse(xhr.responseText);
-              if (data.status === 'ok') {
-                resolve(data.data);
-              } else {
-                reject(new Error(data.message || 'Upload failed'));
-              }
+              if (data.status === 'ok') resolve(data.data);
+              else reject(new Error(data.message || 'Upload failed'));
             } else {
               reject(new Error('Upload failed'));
             }
@@ -198,10 +278,6 @@ export default function Dashboard() {
           xhr.addEventListener('error', () =>
             reject(new Error('Upload failed'))
           );
-          xhr.addEventListener('abort', () =>
-            reject(new Error('Upload cancelled'))
-          );
-
           xhr.open('POST', '/api/avatars');
           xhr.withCredentials = true;
           xhr.send(formData);
@@ -210,70 +286,70 @@ export default function Dashboard() {
 
       const newAvatar = await uploadPromise;
       setUploadProgress({ progress: 100, status: 'complete' });
-
-      // Add new avatar to list
       setAvatars((prev) => [mapApiToAvatar(newAvatar), ...prev]);
-
-      // Reset progress after delay
       setTimeout(
         () => setUploadProgress({ progress: 0, status: 'idle' }),
-        1500
+        1000
       );
     } catch (err) {
       setUploadProgress({
         progress: 0,
         status: 'error',
-        message: err instanceof Error ? err.message : 'Upload failed',
+        message: 'Upload failed',
       });
       setTimeout(
         () => setUploadProgress({ progress: 0, status: 'idle' }),
-        3000
+        2500
       );
     }
 
-    // Reset file input
-    if (fileInputRef.current) {
-      fileInputRef.current.value = '';
-    }
+    if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
-  const copyUrl = async (url: string) => {
+  const copyUrl = async (url: string, id: string) => {
     const fullUrl = `${window.location.origin}${url}`;
     await navigator.clipboard.writeText(fullUrl);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   const copyPublicUrl = async () => {
     if (!user) return;
     const publicUrl = `${window.location.origin}/avatar/${user.email_hash}`;
     await navigator.clipboard.writeText(publicUrl);
+    setCopiedPublic(true);
+    setTimeout(() => setCopiedPublic(false), 2000);
+  };
+
+  const handleDownload = (id: string) => {
+    setDownloadedId(id);
+    setTimeout(() => setDownloadedId(null), 2000);
   };
 
   if (authLoading || !user) {
     return (
       <div className="min-h-screen bg-neutral-950 text-neutral-200 flex items-center justify-center">
-        <div className="flex items-center gap-3">
-          <div className="w-3 h-3 bg-emerald-500 animate-pulse" />
-          <span className="text-sm text-neutral-500">Loading...</span>
-        </div>
+        <div className="w-5 h-5 border-2 border-neutral-700 border-t-emerald-500 rounded animate-spin" />
       </div>
     );
   }
 
   return (
     <div className="min-h-screen bg-neutral-950 text-neutral-200">
-      <header className="border-b border-neutral-800">
+      {/* Header */}
+      <header className="border-b border-neutral-800/50">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <Logo className="w-5 h-5 text-emerald-500" />
-            <span className="text-lg tracking-tight font-medium text-neutral-100">
-              AVATARES
+            <span className="text-base font-medium tracking-wide text-neutral-300">
+              avatares
             </span>
           </div>
           <div className="flex items-center gap-4">
             <span className="text-sm text-neutral-500">{user.username}</span>
             <button
               onClick={handleLogout}
-              className="text-xs uppercase tracking-wider text-neutral-500 hover:text-neutral-300 transition-colors"
+              className="text-xs uppercase tracking-wider text-neutral-600 hover:text-neutral-400 transition-colors"
             >
               Logout
             </button>
@@ -282,229 +358,302 @@ export default function Dashboard() {
       </header>
 
       <main className="max-w-6xl mx-auto px-4 py-8">
+        {/* Error */}
         {error && (
-          <div className="mb-6 p-4 border border-red-900/50 bg-red-950/20 text-red-400 text-sm">
-            {error}
+          <div className="mb-5 flex items-center justify-between p-3 bg-red-950/20 border border-red-900/30 rounded">
+            <span className="text-sm text-red-400">{error}</span>
             <button
               onClick={() => setError(null)}
-              className="ml-4 text-red-500 hover:text-red-300"
+              className="text-red-500/70 hover:text-red-400 p-1"
             >
-              Dismiss
+              <CloseIcon />
             </button>
           </div>
         )}
 
-        <div className="grid grid-cols-3 gap-4 mb-8">
-          <div className="border border-neutral-800 p-4">
-            <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
-              Total Avatars
-            </p>
-            <p className="text-2xl font-medium text-neutral-100">
-              {loading ? '-' : totalAvatars}
-            </p>
-          </div>
-          <div className="border border-neutral-800 p-4">
-            <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
-              Storage Used
-            </p>
-            <p className="text-2xl font-medium text-neutral-100">
-              {loading ? '-' : formatBytes(totalStorage)}
-            </p>
-          </div>
-          <div className="border border-neutral-800 p-4">
-            <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
-              Current
-            </p>
-            <p className="text-sm text-neutral-300 truncate">
-              {loading ? '-' : currentAvatar?.name || 'None'}
-            </p>
-          </div>
-        </div>
+        {/* Main Grid */}
+        <div className="grid lg:grid-cols-5 gap-6">
+          {/* Left: Current Avatar & Upload */}
+          <div className="lg:col-span-2 space-y-5">
+            {/* Current Avatar - maior */}
+            {currentAvatar ? (
+              <div className="bg-neutral-900/30 border border-neutral-800/50 rounded p-5">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-2.5 h-2.5 rounded bg-emerald-500" />
+                  <span className="text-xs uppercase tracking-wider text-emerald-500/80 font-medium">
+                    Active
+                  </span>
+                </div>
 
-        {currentAvatar && (
-          <div className="border border-neutral-800 p-6 mb-8">
-            <p className="text-xs uppercase tracking-wider text-neutral-500 mb-4">
-              Currently Active
-            </p>
-            <div className="flex items-center gap-6">
-              <img
-                src={currentAvatar.url}
-                alt="Current"
-                className="w-24 h-24 border border-neutral-800 bg-neutral-900 object-cover"
-              />
-              <div className="flex-1">
-                <p className="text-sm text-neutral-300">{currentAvatar.name}</p>
-                <p className="text-xs text-neutral-600 mt-1">
-                  {formatBytes(currentAvatar.size)} - {currentAvatar.createdAt}
-                </p>
-                <div className="flex gap-2 mt-3">
+                <div className="flex items-center gap-5">
+                  <img
+                    src={currentAvatar.url}
+                    alt="Current"
+                    className="w-24 h-24 rounded border border-neutral-700 bg-neutral-800 object-cover"
+                  />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm text-neutral-300 truncate font-medium">
+                      {currentAvatar.name}
+                    </p>
+                    <p className="text-xs text-neutral-500 mt-1">
+                      {formatBytes(currentAvatar.size)} ·{' '}
+                      {currentAvatar.createdAt}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 mt-5">
                   <button
                     onClick={copyPublicUrl}
-                    className="text-xs uppercase tracking-wider px-3 py-1.5 border border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-neutral-200 transition-colors"
+                    className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider rounded transition-all ${
+                      copiedPublic
+                        ? 'bg-emerald-500/20 text-emerald-400'
+                        : 'bg-neutral-800/50 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-300'
+                    }`}
                   >
-                    Copy URL
+                    {copiedPublic ? <CheckIcon /> : <CopyIcon />}
+                    {copiedPublic ? 'Copied!' : 'Copy URL'}
                   </button>
                   <a
                     href={currentAvatar.url}
                     download
-                    className="text-xs uppercase tracking-wider px-3 py-1.5 border border-neutral-700 text-neutral-400 hover:border-neutral-500 hover:text-neutral-200 transition-colors"
+                    onClick={() => handleDownload(currentAvatar.id)}
+                    className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider rounded transition-all ${
+                      downloadedId === currentAvatar.id
+                        ? 'bg-emerald-500/20 text-emerald-400'
+                        : 'bg-neutral-800/50 text-neutral-400 hover:bg-neutral-800 hover:text-neutral-300'
+                    }`}
                   >
-                    Download
+                    {downloadedId === currentAvatar.id ? (
+                      <CheckIcon />
+                    ) : (
+                      <DownloadIcon />
+                    )}
+                    {downloadedId === currentAvatar.id
+                      ? 'Downloaded!'
+                      : 'Download'}
                   </a>
                 </div>
               </div>
-            </div>
-          </div>
-        )}
-
-        <div
-          onDragOver={handleDragOver}
-          onDragLeave={handleDragLeave}
-          onDrop={handleDrop}
-          onClick={() => fileInputRef.current?.click()}
-          className={`border-2 border-dashed cursor-pointer transition-colors mb-8 ${
-            isDragging
-              ? 'border-emerald-500 bg-neutral-900'
-              : uploadProgress.status === 'error'
-                ? 'border-red-500/50'
-                : 'border-neutral-800 hover:border-neutral-600'
-          }`}
-        >
-          <div className="p-8 text-center">
-            <svg
-              className={`w-8 h-8 mx-auto mb-3 ${
-                uploadProgress.status === 'error'
-                  ? 'text-red-500'
-                  : 'text-neutral-600'
-              }`}
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="square"
-                strokeLinejoin="miter"
-                strokeWidth={1.5}
-                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-              />
-            </svg>
-            {uploadProgress.status === 'error' ? (
-              <p className="text-sm text-red-400">{uploadProgress.message}</p>
-            ) : uploadProgress.status === 'uploading' ? (
-              <p className="text-sm text-neutral-400">
-                Uploading... {uploadProgress.progress}%
-              </p>
-            ) : uploadProgress.status === 'complete' ? (
-              <p className="text-sm text-emerald-400">Upload complete!</p>
             ) : (
-              <>
-                <p className="text-sm text-neutral-400">
-                  Drop files here or click to upload
-                </p>
+              <div className="bg-neutral-900/30 border border-neutral-800/50 rounded p-12 text-center">
+                <p className="text-sm text-neutral-500">No active avatar</p>
                 <p className="text-xs text-neutral-600 mt-2">
-                  PNG, JPG, GIF up to 5MB
+                  Upload one below
                 </p>
-              </>
+              </div>
             )}
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/jpeg,image/png,image/gif"
-              onChange={handleFileSelect}
-              className="hidden"
-            />
-          </div>
-          {uploadProgress.status === 'uploading' && (
-            <div className="border-t border-neutral-800">
-              <div
-                className="h-1 bg-emerald-500 transition-all"
-                style={{ width: `${uploadProgress.progress}%` }}
-              />
-            </div>
-          )}
-        </div>
 
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-sm uppercase tracking-wider text-neutral-500">
-            Your Avatars
-          </h2>
-          <span className="text-xs text-neutral-600">{totalAvatars} total</span>
-        </div>
-
-        {loading ? (
-          <div className="border border-neutral-800 p-12 text-center">
-            <div className="flex items-center justify-center gap-3">
-              <div className="w-2 h-2 bg-emerald-500 animate-pulse" />
-              <span className="text-neutral-500">Loading avatars...</span>
-            </div>
-          </div>
-        ) : avatars.length === 0 ? (
-          <div className="border border-neutral-800 p-12 text-center">
-            <p className="text-neutral-500">No avatars yet</p>
-            <p className="text-xs text-neutral-600 mt-2">
-              Upload your first avatar above
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-            {avatars.map((avatar) => (
-              <div
-                key={avatar.id}
-                className={`group border ${avatar.isCurrent ? 'border-emerald-500' : 'border-neutral-800 hover:border-neutral-600'} transition-colors`}
-              >
-                <div className="aspect-square relative bg-neutral-900 overflow-hidden">
-                  <img
-                    src={avatar.url}
-                    alt={avatar.name}
-                    className="w-full h-full object-cover"
-                  />
-                  {avatar.isCurrent && (
-                    <div className="absolute top-2 left-2 px-2 py-1 bg-emerald-500 text-neutral-950 text-xs font-medium">
-                      ACTIVE
-                    </div>
-                  )}
-                  <div className="absolute inset-0 bg-neutral-950/90 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
-                    {!avatar.isCurrent && (
-                      <button
-                        onClick={() => handleSetCurrent(avatar.id)}
-                        className="text-xs uppercase tracking-wider px-3 py-1.5 bg-emerald-500 text-neutral-950 hover:bg-emerald-400 transition-colors"
-                      >
-                        Set Active
-                      </button>
-                    )}
-                    <button
-                      onClick={() => copyUrl(avatar.url)}
-                      className="text-xs uppercase tracking-wider px-3 py-1.5 border border-neutral-600 text-neutral-300 hover:border-neutral-400 transition-colors"
-                    >
-                      Copy URL
-                    </button>
-                    <a
-                      href={avatar.url}
-                      download
-                      className="text-xs uppercase tracking-wider px-3 py-1.5 border border-neutral-600 text-neutral-300 hover:border-neutral-400 transition-colors"
-                    >
-                      Download
-                    </a>
-                    <button
-                      onClick={() => handleDelete(avatar.id)}
-                      className="text-xs uppercase tracking-wider px-3 py-1.5 border border-red-900/50 text-red-400 hover:border-red-500 hover:text-red-300 transition-colors mt-2"
-                    >
-                      Delete
-                    </button>
-                  </div>
+            {/* Upload - maior */}
+            <div
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onClick={() => fileInputRef.current?.click()}
+              className={`relative cursor-pointer rounded border-2 border-dashed transition-all ${
+                isDragging
+                  ? 'border-emerald-500/50 bg-emerald-950/10'
+                  : uploadProgress.status === 'error'
+                    ? 'border-red-500/30 bg-red-950/5'
+                    : uploadProgress.status === 'complete'
+                      ? 'border-emerald-500/30 bg-emerald-950/10'
+                      : 'border-neutral-800/50 bg-neutral-900/20 hover:border-neutral-700 hover:bg-neutral-900/40'
+              }`}
+            >
+              <div className="p-5 flex items-center gap-4">
+                <div
+                  className={`p-3 rounded ${
+                    uploadProgress.status === 'error'
+                      ? 'bg-red-950/30 text-red-500'
+                      : uploadProgress.status === 'complete'
+                        ? 'bg-emerald-950/30 text-emerald-500'
+                        : uploadProgress.status === 'uploading'
+                          ? 'bg-emerald-950/30 text-emerald-500'
+                          : 'bg-neutral-800/50 text-neutral-500'
+                  }`}
+                >
+                  <UploadIcon />
                 </div>
-                <div className="p-2 border-t border-neutral-800">
-                  <p className="text-xs text-neutral-400 truncate">
-                    {avatar.name}
-                  </p>
-                  <p className="text-xs text-neutral-600">
-                    {formatBytes(avatar.size)} - {avatar.createdAt}
-                  </p>
+
+                <div className="flex-1 min-w-0">
+                  {uploadProgress.status === 'uploading' ? (
+                    <>
+                      <p className="text-sm text-neutral-300 font-medium">
+                        Uploading... {uploadProgress.progress}%
+                      </p>
+                      <div className="mt-2 h-1.5 bg-neutral-800 rounded overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 transition-all"
+                          style={{ width: `${uploadProgress.progress}%` }}
+                        />
+                      </div>
+                    </>
+                  ) : uploadProgress.status === 'error' ? (
+                    <p className="text-sm text-red-400">
+                      {uploadProgress.message}
+                    </p>
+                  ) : uploadProgress.status === 'complete' ? (
+                    <p className="text-sm text-emerald-400 font-medium">
+                      Uploaded!
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-sm text-neutral-300 font-medium">
+                        Drop or click to upload
+                      </p>
+                      <p className="text-xs text-neutral-600 mt-1">
+                        PNG, JPG, GIF · Max 5MB
+                      </p>
+                    </>
+                  )}
                 </div>
               </div>
-            ))}
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/jpeg,image/png,image/gif"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+            </div>
+
+            {/* Stats - maior */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-neutral-900/20 border border-neutral-800/30 rounded p-4">
+                <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
+                  Avatars
+                </p>
+                <p className="text-2xl font-semibold text-neutral-200">
+                  {loading ? '-' : totalAvatars}
+                </p>
+              </div>
+              <div className="bg-neutral-900/20 border border-neutral-800/30 rounded p-4">
+                <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
+                  Storage
+                </p>
+                <p className="text-2xl font-semibold text-neutral-200">
+                  {loading ? '-' : formatBytes(totalStorage)}
+                </p>
+              </div>
+            </div>
           </div>
-        )}
+
+          {/* Right: Avatar Grid */}
+          <div className="lg:col-span-3">
+            <div className="flex items-center justify-between mb-4">
+              <h2 className="text-sm font-medium text-neutral-400">Library</h2>
+              <span className="text-xs text-neutral-600">
+                {avatars.length} items
+              </span>
+            </div>
+
+            {loading ? (
+              <div className="flex items-center justify-center h-64 border border-neutral-800/30 rounded bg-neutral-900/10">
+                <div className="w-6 h-6 border-2 border-neutral-700 border-t-emerald-500 rounded animate-spin" />
+              </div>
+            ) : avatars.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-64 border-2 border-dashed border-neutral-800/50 rounded bg-neutral-900/10">
+                <UploadIcon />
+                <p className="text-sm text-neutral-500 mt-3">No avatars yet</p>
+                <p className="text-xs text-neutral-600 mt-1">
+                  Upload your first avatar
+                </p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                {avatars.map((avatar) => (
+                  <div
+                    key={avatar.id}
+                    className={`group relative aspect-square rounded border overflow-hidden ${
+                      avatar.isCurrent
+                        ? 'border-emerald-500/50 ring-1 ring-emerald-500/20'
+                        : 'border-neutral-800/50 hover:border-neutral-700'
+                    }`}
+                  >
+                    <img
+                      src={avatar.url}
+                      alt={avatar.name}
+                      className="w-full h-full object-cover"
+                    />
+
+                    {avatar.isCurrent && (
+                      <div className="absolute top-2 left-2 p-1 bg-emerald-500 rounded">
+                        <CheckIcon />
+                      </div>
+                    )}
+
+                    {/* Hover Actions */}
+                    <div className="absolute inset-0 bg-neutral-950/90 opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center gap-2">
+                      {!avatar.isCurrent && (
+                        <button
+                          onClick={() => handleSetCurrent(avatar.id)}
+                          className="flex items-center gap-1.5 px-3 py-1.5 text-xs uppercase tracking-wider bg-emerald-500 text-neutral-950 rounded hover:bg-emerald-400 transition-colors font-medium"
+                        >
+                          <CheckIcon /> Set Active
+                        </button>
+                      )}
+                      <div className="flex gap-2">
+                        <button
+                          onClick={() => copyUrl(avatar.url, avatar.id)}
+                          className={`p-2 rounded transition-all ${
+                            copiedId === avatar.id
+                              ? 'bg-emerald-500/20 text-emerald-400'
+                              : 'bg-neutral-800/80 text-neutral-400 hover:bg-neutral-700 hover:text-neutral-200'
+                          }`}
+                          title={
+                            copiedId === avatar.id ? 'Copied!' : 'Copy URL'
+                          }
+                        >
+                          {copiedId === avatar.id ? (
+                            <CheckIcon />
+                          ) : (
+                            <CopyIcon />
+                          )}
+                        </button>
+                        <a
+                          href={avatar.url}
+                          download
+                          onClick={() => handleDownload(avatar.id)}
+                          className={`p-2 rounded transition-all ${
+                            downloadedId === avatar.id
+                              ? 'bg-emerald-500/20 text-emerald-400'
+                              : 'bg-neutral-800/80 text-neutral-400 hover:bg-neutral-700 hover:text-neutral-200'
+                          }`}
+                          title={
+                            downloadedId === avatar.id
+                              ? 'Downloaded!'
+                              : 'Download'
+                          }
+                        >
+                          {downloadedId === avatar.id ? (
+                            <CheckIcon />
+                          ) : (
+                            <DownloadIcon />
+                          )}
+                        </a>
+                        <button
+                          onClick={() => handleDelete(avatar.id)}
+                          className="p-2 bg-neutral-800/80 text-red-400 hover:bg-red-950/50 hover:text-red-300 rounded transition-colors"
+                          title="Delete"
+                        >
+                          <TrashIcon />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Info Bar */}
+                    <div className="absolute bottom-0 left-0 right-0 px-2.5 py-2 bg-gradient-to-t from-neutral-950/95 to-transparent">
+                      <p className="text-[10px] text-neutral-400 truncate">
+                        {formatBytes(avatar.size)}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </main>
     </div>
   );
