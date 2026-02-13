@@ -1,7 +1,6 @@
 import { RegisterSchema, type RegisterType } from '@src/types/auth.type';
 import type { FastifyPluginAsync } from 'fastify';
-import { hash } from 'argon2';
-import crypto from 'crypto';
+import { createDatabase, createUserService } from '@src/database';
 
 const register: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.post<{ Body: RegisterType }>(
@@ -23,29 +22,22 @@ const register: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
       }
 
       const { username, password, email } = request.body;
-      const client = await fastify.pg.connect();
+      const db = createDatabase(fastify);
+      const userService = createUserService(db);
 
       try {
-        const passwordHash = await hash(password);
-        const emailHash = crypto.createHash('sha256').update(email).digest('hex');
-        const newUser = await client.query(
-          `
-          INSERT INTO users (username, email, email_hash, password_hash)
-            VALUES ($1, $2, $3, $4)
-            RETURNING id, username, email, email_hash
-          `,
-          [username, email, emailHash, passwordHash]
-        );
+        const newUser = await userService.create(username, email, password);
 
         return {
           status: 'ok',
           message: 'User registered successfully',
-          id: newUser.rows[0].id,
-          username: newUser.rows[0].username,
-          email: newUser.rows[0].email,
+          id: newUser.id,
+          username: newUser.username,
+          email: newUser.email,
         };
       } catch (error: any) {
         fastify.log.error(error);
+        // PostgreSQL unique constraint violation error code
         if (error.code === '23505') {
           reply.code(409);
           return {
@@ -55,8 +47,6 @@ const register: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
         }
         reply.code(500);
         return { status: 'error', message: 'Internal Server Error' };
-      } finally {
-        client.release();
       }
     }
   );

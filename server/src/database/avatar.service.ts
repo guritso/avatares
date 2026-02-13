@@ -1,0 +1,117 @@
+import { Database } from './db';
+import type { Avatar, AvatarResponse } from '@src/types/avatar.type';
+
+/**
+ * Avatar database operations
+ * Handles all avatar-related database queries
+ */
+export class AvatarService {
+  constructor(private db: Database) {}
+
+  /**
+   * Get all avatars for a user
+   */
+  async getUserAvatars(userId: string): Promise<AvatarResponse[]> {
+    return this.db.queryAll<AvatarResponse>(
+      `SELECT id, image_url, mime_type, size, width, height, is_current, created_at
+       FROM avatars WHERE user_id = $1 ORDER BY created_at DESC`,
+      [userId]
+    );
+  }
+
+  /**
+   * Create a new avatar for a user
+   */
+  async create(
+    userId: string,
+    imageUrl: string,
+    mimeType: string,
+    size: number,
+    width: number,
+    height: number
+  ): Promise<AvatarResponse> {
+    const avatar = await this.db.queryOne<Avatar>(
+      `INSERT INTO avatars (user_id, image_url, mime_type, size, width, height, is_current)
+       VALUES ($1, $2, $3, $4, $5, $6, false)
+       RETURNING id, image_url, mime_type, size, width, height, is_current, created_at`,
+      [userId, imageUrl, mimeType, size, width, height]
+    );
+
+    if (!avatar) {
+      throw new Error('Failed to create avatar');
+    }
+
+    return {
+      id: avatar.id,
+      image_url: avatar.image_url,
+      mime_type: avatar.mime_type,
+      size: avatar.size,
+      width: avatar.width,
+      height: avatar.height,
+      is_current: avatar.is_current,
+      created_at: avatar.created_at,
+    };
+  }
+
+  /**
+   * Get avatar by ID
+   */
+  async getById(avatarId: string, userId: string): Promise<Avatar | null> {
+    return this.db.queryOne<Avatar>(
+      'SELECT * FROM avatars WHERE id = $1 AND user_id = $2',
+      [avatarId, userId]
+    );
+  }
+
+  /**
+   * Set avatar as current
+   */
+  async setAsCurrent(avatarId: string, userId: string): Promise<void> {
+    // Unset all user avatars
+    await this.db.query(
+      'UPDATE avatars SET is_current = false WHERE user_id = $1',
+      [userId]
+    );
+
+    // Set selected as active
+    await this.db.query('UPDATE avatars SET is_current = true WHERE id = $1', [
+      avatarId,
+    ]);
+  }
+
+  /**
+   * Delete avatar
+   */
+  async delete(avatarId: string, userId: string): Promise<Avatar | null> {
+    const avatar = await this.db.queryOne<Avatar>(
+      'SELECT * FROM avatars WHERE id = $1 AND user_id = $2',
+      [avatarId, userId]
+    );
+
+    if (!avatar) {
+      return null;
+    }
+
+    await this.db.query('DELETE FROM avatars WHERE id = $1', [avatarId]);
+
+    return avatar;
+  }
+
+  /**
+   * Check if avatar belongs to user
+   */
+  async belongsToUser(avatarId: string, userId: string): Promise<boolean> {
+    const result = await this.db.queryOne<{ count: number }>(
+      'SELECT COUNT(*) as count FROM avatars WHERE id = $1 AND user_id = $2',
+      [avatarId, userId]
+    );
+    return (result?.count || 0) > 0;
+  }
+}
+
+/**
+ * Create an avatar service instance
+ */
+export function createAvatarService(db: Database): AvatarService {
+  return new AvatarService(db);
+}
