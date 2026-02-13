@@ -25,12 +25,32 @@ interface AvatarQuery {
 
 const avatar: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   /**
+   * OPTIONS /avatar/:hash - Handle CORS preflight requests
+   */
+  fastify.options<{ Params: AvatarParams }>(
+    '/:hash',
+    async function (request, reply) {
+      reply.header('Access-Control-Allow-Origin', '*');
+      reply.header('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+      reply.header('Access-Control-Allow-Headers', 'Content-Type');
+      reply.header('Access-Control-Max-Age', '86400');
+      return reply.code(200).send();
+    }
+  );
+
+  /**
    * GET /avatar/:hash - Serve active avatar by email hash
    * Validates hash as SHA256 hex to prevent injection attacks
+   * CORS enabled for public access
    */
   fastify.get<{ Params: AvatarParams; Querystring: AvatarQuery }>(
     '/:hash',
     async function (request, reply) {
+      // Allow cross-origin requests
+      reply.header('Access-Control-Allow-Origin', '*');
+      reply.header('Access-Control-Allow-Methods', 'GET, HEAD, OPTIONS');
+      reply.header('Access-Control-Allow-Headers', 'Content-Type');
+
       const { hash } = request.params;
 
       // Validate hash format (must be valid SHA256 hex)
