@@ -150,44 +150,48 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
     }
   );
 
-  // GET /image/:filename - Serve image by filename (requires auth)
-  fastify.get<{ Params: { filename: string } }>(
-    '/image/:filename',
+  // GET /:id/download - Serve avatar file with ownership validation
+  fastify.get<{ Params: { id: string } }>(
+    '/:id/download',
     async function (request, reply) {
       const user = await getAuthUser(request, reply, fastify);
       if (!user) return { status: 'error', message: 'Unauthorized' };
 
-      const { filename } = request.params;
-
-      // Validate filename (prevent path traversal)
-      if (filename.includes('..') || filename.includes('/')) {
-        reply.status(400);
-        return { status: 'error', message: 'Invalid filename' };
-      }
-
-      const filepath = join(UPLOAD_DIR, filename);
+      const { id } = request.params;
 
       try {
-        await stat(filepath);
-      } catch {
-        reply.status(404);
-        return { status: 'error', message: 'Image not found' };
+        // Validate ownership: only serve if avatar belongs to user
+        const avatar = await avatarService.getAvatarByIdAndUser(id, user.id);
+
+        if (!avatar) {
+          reply.status(404);
+          return { status: 'error', message: 'Avatar not found' };
+        }
+
+        const filepath = join(UPLOAD_DIR, avatar.image_url);
+
+        // Validate filename (prevent path traversal)
+        if (avatar.image_url.includes('..') || avatar.image_url.includes('/')) {
+          reply.status(400);
+          return { status: 'error', message: 'Invalid image path' };
+        }
+
+        try {
+          await stat(filepath);
+        } catch {
+          reply.status(404);
+          return { status: 'error', message: 'Image file not found' };
+        }
+
+        reply.header('Content-Type', avatar.mime_type);
+        reply.header('Cache-Control', 'public, max-age=86400'); // 24h cache
+
+        return reply.send(createReadStream(filepath));
+      } catch (error: any) {
+        fastify.log.error(error);
+        reply.code(500);
+        return { status: 'error', message: 'Internal Server Error' };
       }
-
-      // Infer mime type from extension
-      const ext = filename.split('.').pop()?.toLowerCase();
-      const mimeTypes: Record<string, string> = {
-        png: 'image/png',
-        jpg: 'image/jpeg',
-        jpeg: 'image/jpeg',
-        gif: 'image/gif',
-      };
-
-      reply.header(
-        'Content-Type',
-        mimeTypes[ext || ''] || 'application/octet-stream'
-      );
-      return reply.send(createReadStream(filepath));
     }
   );
 

@@ -54,13 +54,26 @@ export class AvatarService {
   }
 
   /**
-   * Get avatar by ID
+   * Get avatar by ID and validate it belongs to user
+   * Returns null if avatar doesn't exist or doesn't belong to user
    */
   async getById(avatarId: string, userId: string): Promise<Avatar | null> {
     return this.db.queryOne<Avatar>(
       'SELECT * FROM avatars WHERE id = $1 AND user_id = $2',
       [avatarId, userId]
     );
+  }
+
+  /**
+   * Get avatar by ID and user ID for secure file download
+   * Validates ownership before allowing access
+   * Used in GET /:id/download endpoint
+   */
+  async getAvatarByIdAndUser(
+    avatarId: string,
+    userId: string
+  ): Promise<Avatar | null> {
+    return this.getById(avatarId, userId);
   }
 
   /**
