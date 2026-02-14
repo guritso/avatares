@@ -3,6 +3,7 @@ import {
   useContext,
   useState,
   useEffect,
+  useRef,
   type ReactNode,
 } from 'react';
 import type { User, AuthContextType } from '../types';
@@ -12,10 +13,56 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const refreshInFlight = useRef<Promise<boolean> | null>(null);
+
+  const refreshSession = async (): Promise<boolean> => {
+    if (!refreshInFlight.current) {
+      refreshInFlight.current = (async () => {
+        try {
+          const res = await fetch('/api/auth/refresh', {
+            method: 'POST',
+            credentials: 'include',
+          });
+          return res.ok;
+        } catch {
+          return false;
+        } finally {
+          refreshInFlight.current = null;
+        }
+      })();
+    }
+
+    return refreshInFlight.current;
+  };
+
+  const apiFetch: AuthContextType['apiFetch'] = async (input, init = {}) => {
+    const request = {
+      ...init,
+      credentials: 'include' as RequestCredentials,
+    };
+
+    let response = await fetch(input, request);
+    if (response.status !== 401) {
+      return response;
+    }
+
+    if (typeof input === 'string' && input.includes('/api/auth/refresh')) {
+      return response;
+    }
+
+    const refreshed = await refreshSession();
+    if (!refreshed) {
+      setUser(null);
+      return response;
+    }
+
+    response = await fetch(input, request);
+    return response;
+  };
 
   const refresh = async () => {
     try {
-      const res = await fetch('/api/auth/me', { credentials: 'include' });
+      const res = await apiFetch('/api/auth/me');
       if (res.ok) {
         const data = await res.json();
         setUser(data.data);
@@ -93,7 +140,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, refresh }}
+      value={{ user, loading, login, register, logout, refresh, apiFetch }}
     >
       {children}
     </AuthContext.Provider>

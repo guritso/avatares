@@ -34,6 +34,28 @@ CREATE TABLE IF NOT EXISTS public.avatars (
     ON UPDATE CASCADE
 );
 
+-- create table for refresh tokens
+CREATE TABLE IF NOT EXISTS public.refresh_tokens (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id UUID NOT NULL,
+  token_hash TEXT NOT NULL UNIQUE,
+  expires_at TIMESTAMPTZ NOT NULL,
+  revoked_at TIMESTAMPTZ,
+  created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+
+  CONSTRAINT fk_refresh_user
+    FOREIGN KEY(user_id)
+    REFERENCES public.users(id)
+    ON DELETE CASCADE
+    ON UPDATE CASCADE
+);
+
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_user_id
+  ON public.refresh_tokens(user_id);
+
+CREATE INDEX IF NOT EXISTS idx_refresh_tokens_expires_at
+  ON public.refresh_tokens(expires_at);
+
 -- create app_write role and add permissions
 CREATE ROLE app_write;
 GRANT USAGE ON SCHEMA public TO app_write;

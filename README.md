@@ -37,5 +37,6 @@ docker-compose up -d --build
 - `GET /` - Health check (status, timestamp, service)
 - `POST /auth/register` - Register new user (username, email, password)
 - `POST /auth/login` - Login (username, password)
+- `POST /auth/refresh` - Rotate refresh token and issue new session cookie
 - `POST /auth/logout` - Logout (clears cookie)
 - `GET /auth/me` - Get current user (requires auth)

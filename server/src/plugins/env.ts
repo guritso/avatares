@@ -34,7 +34,11 @@ const options: FastifyEnvOptions = {
       },
       JWT_SESSION_EXPIRES_IN: {
         type: 'string',
-        default: '7d',
+        default: '15m',
+      },
+      REFRESH_TOKEN_EXPIRES_IN: {
+        type: 'string',
+        default: '30d',
       },
       ALLOW_REGISTRATION: {
         type: 'boolean',
@@ -69,6 +73,7 @@ declare module 'fastify' {
       DATABASE_PORT: number;
       JWT_SECRET: string;
       JWT_SESSION_EXPIRES_IN: string;
+      REFRESH_TOKEN_EXPIRES_IN: string;
       ALLOW_REGISTRATION: boolean;
     };
   }

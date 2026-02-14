@@ -110,7 +110,7 @@ const CloseIcon = () => (
 );
 
 export default function Dashboard() {
-  const { user, logout, loading: authLoading } = useAuth();
+  const { user, logout, loading: authLoading, apiFetch } = useAuth();
   const navigate = useNavigate();
   const [avatars, setAvatars] = useState<Avatar[]>([]);
   const [loading, setLoading] = useState(true);
@@ -132,7 +132,7 @@ export default function Dashboard() {
   const fetchAvatars = useCallback(async () => {
     try {
       setError(null);
-      const response = await fetch('/api/avatars', { credentials: 'include' });
+      const response = await apiFetch('/api/avatars');
 
       if (!response.ok) {
         if (response.status === 401) {
@@ -154,7 +154,7 @@ export default function Dashboard() {
     } finally {
       setLoading(false);
     }
-  }, [navigate]);
+  }, [navigate, apiFetch]);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -175,12 +175,17 @@ export default function Dashboard() {
     if (!confirm('Delete this avatar?')) return;
 
     try {
-      const response = await fetch(`/api/avatars/${id}`, {
+      const response = await apiFetch(`/api/avatars/${id}`, {
         method: 'DELETE',
-        credentials: 'include',
       });
 
-      if (!response.ok) throw new Error('Failed to delete');
+      if (!response.ok) {
+        if (response.status === 401) {
+          navigate('/login');
+          return;
+        }
+        throw new Error('Failed to delete');
+      }
       setAvatars(avatars.filter((a) => a.id !== id));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error deleting');
@@ -190,12 +195,17 @@ export default function Dashboard() {
 
   const handleSetCurrent = async (id: string) => {
     try {
-      const response = await fetch(`/api/avatars/${id}/current`, {
+      const response = await apiFetch(`/api/avatars/${id}/current`, {
         method: 'PATCH',
-        credentials: 'include',
       });
 
-      if (!response.ok) throw new Error('Failed to set current');
+      if (!response.ok) {
+        if (response.status === 401) {
+          navigate('/login');
+          return;
+        }
+        throw new Error('Failed to set current');
+      }
       setAvatars(avatars.map((a) => ({ ...a, isCurrent: a.id === id })));
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Error');
@@ -253,38 +263,21 @@ export default function Dashboard() {
       const formData = new FormData();
       formData.append('file', file);
 
-      const xhr = new XMLHttpRequest();
-      const uploadPromise = new Promise<AvatarApiResponse>(
-        (resolve, reject) => {
-          xhr.upload.addEventListener('progress', (e) => {
-            if (e.lengthComputable) {
-              setUploadProgress({
-                progress: Math.round((e.loaded / e.total) * 100),
-                status: 'uploading',
-              });
-            }
-          });
+      const response = await apiFetch('/api/avatars', {
+        method: 'POST',
+        body: formData,
+      });
 
-          xhr.addEventListener('load', () => {
-            if (xhr.status >= 200 && xhr.status < 300) {
-              const data = JSON.parse(xhr.responseText);
-              if (data.status === 'ok') resolve(data.data);
-              else reject(new Error(data.message || 'Upload failed'));
-            } else {
-              reject(new Error('Upload failed'));
-            }
-          });
-
-          xhr.addEventListener('error', () =>
-            reject(new Error('Upload failed'))
-          );
-          xhr.open('POST', '/api/avatars');
-          xhr.withCredentials = true;
-          xhr.send(formData);
+      const data = await response.json();
+      if (!response.ok || data.status !== 'ok') {
+        if (response.status === 401) {
+          navigate('/login');
+          return;
         }
-      );
+        throw new Error(data.message || 'Upload failed');
+      }
 
-      const newAvatar = await uploadPromise;
+      const newAvatar = data.data as AvatarApiResponse;
       setUploadProgress({ progress: 100, status: 'complete' });
       setAvatars((prev) => [mapApiToAvatar(newAvatar), ...prev]);
       setTimeout(

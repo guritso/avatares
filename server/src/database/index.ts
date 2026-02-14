@@ -2,6 +2,10 @@ export { Database, createDatabase } from './db';
 export { UserService, createUserService } from './user.service';
 export { AvatarService, createAvatarService } from './avatar.service';
 export {
+  RefreshTokenService,
+  createRefreshTokenService,
+} from './refresh-token.service';
+export {
   isValidSHA256Hash,
   generateDefaultAvatarSVG,
   getSVGMimeType,
