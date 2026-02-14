@@ -5,6 +5,7 @@ import { createReadStream } from 'fs';
 import { writeFile, unlink, mkdir, stat } from 'fs/promises';
 import { join } from 'path';
 import { createDatabase, createAvatarService } from '@src/database';
+import { fileTypeFromBuffer } from 'file-type';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 
@@ -75,18 +76,23 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
       return { status: 'error', message: 'No file provided' };
     }
 
+    const buffer = await data.toBuffer();
+
+    // Validate file content using magic bytes
+    const fileType = await fileTypeFromBuffer(buffer);
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
 
-    if (!allowedTypes.includes(data.mimetype)) {
+    if (!fileType || !allowedTypes.includes(fileType.mime)) {
       reply.status(400);
       return {
         status: 'error',
-        message: 'Invalid file type. Allowed: jpeg, png, gif',
+        message: 'Invalid file type',
       };
     }
 
-    const buffer = await data.toBuffer();
-    const ext = data.mimetype.split('/')[1];
+    // Use detected extension and MIME type
+    const ext = fileType.ext;
+    const mimeType = fileType.mime;
     const filename = `${randomUUID()}.${ext}`;
     const filepath = join(UPLOAD_DIR, filename);
 
@@ -103,7 +109,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
       const result = await avatarService.create(
         user.id,
         filename,
-        data.mimetype,
+        mimeType,
         size,
         width,
         height
