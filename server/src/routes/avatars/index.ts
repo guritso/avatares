@@ -1,5 +1,4 @@
 import type { FastifyPluginAsync } from 'fastify';
-import type { MeResponse } from '@src/types/me.type';
 import { randomUUID } from 'crypto';
 import { createReadStream } from 'fs';
 import { writeFile, unlink, mkdir, stat } from 'fs/promises';
@@ -9,36 +8,9 @@ import { fileTypeFromBuffer } from 'file-type';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 
-/**
- * Helper to verify authentication and return user data
- */
-async function getAuthUser(
-  request: any,
-  reply: any,
-  fastify: any
-): Promise<MeResponse | null> {
-  const authToken = request.cookies.auth_token;
-
-  if (!authToken) {
-    reply.status(401);
-    return null;
-  }
-
-  try {
-    const userData: MeResponse = fastify.jwt.verify(authToken);
-    const { id, username, email, email_hash } = userData;
-    if (!id || !username || !email || !email_hash) {
-      reply.status(401);
-      return null;
-    }
-    return userData;
-  } catch {
-    reply.status(401);
-    return null;
-  }
-}
-
 const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
+  fastify.addHook('preHandler', fastify.authenticate);
+
   // Ensure uploads directory exists
   await mkdir(UPLOAD_DIR, { recursive: true });
 
@@ -47,8 +19,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
 
   // GET / - List user avatars
   fastify.get('/', async function (request, reply) {
-    const user = await getAuthUser(request, reply, fastify);
-    if (!user) return { status: 'error', message: 'Unauthorized' };
+    const user = request.authUser!;
 
     try {
       const result = await avatarService.getUserAvatars(user.id);
@@ -66,8 +37,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
 
   // POST / - Upload new avatar
   fastify.post('/', async function (request, reply) {
-    const user = await getAuthUser(request, reply, fastify);
-    if (!user) return { status: 'error', message: 'Unauthorized' };
+    const user = request.authUser!;
 
     const data = await request.file();
 
@@ -132,8 +102,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.patch<{ Params: { id: string } }>(
     '/:id/current',
     async function (request, reply) {
-      const user = await getAuthUser(request, reply, fastify);
-      if (!user) return { status: 'error', message: 'Unauthorized' };
+      const user = request.authUser!;
 
       const { id } = request.params;
 
@@ -160,8 +129,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.get<{ Params: { id: string } }>(
     '/:id/download',
     async function (request, reply) {
-      const user = await getAuthUser(request, reply, fastify);
-      if (!user) return { status: 'error', message: 'Unauthorized' };
+      const user = request.authUser!;
 
       const { id } = request.params;
 
@@ -205,8 +173,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   fastify.delete<{ Params: { id: string } }>(
     '/:id',
     async function (request, reply) {
-      const user = await getAuthUser(request, reply, fastify);
-      if (!user) return { status: 'error', message: 'Unauthorized' };
+      const user = request.authUser!;
 
       const { id } = request.params;
 
