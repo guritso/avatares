@@ -109,6 +109,51 @@ const CloseIcon = () => (
   </svg>
 );
 
+function LazyAvatarImage({
+  src,
+  alt,
+  className,
+}: {
+  src: string;
+  alt: string;
+  className: string;
+}) {
+  const [visible, setVisible] = useState(false);
+  const placeholderRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (visible || !placeholderRef.current) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0];
+        if (entry?.isIntersecting) {
+          setVisible(true);
+          observer.disconnect();
+        }
+      },
+      { rootMargin: '150px' }
+    );
+
+    observer.observe(placeholderRef.current);
+    return () => observer.disconnect();
+  }, [visible]);
+
+  if (!visible) {
+    return <div ref={placeholderRef} className={`${className} bg-neutral-800`} />;
+  }
+
+  return (
+    <img
+      src={src}
+      alt={alt}
+      loading="lazy"
+      decoding="async"
+      className={className}
+    />
+  );
+}
+
 export default function Dashboard() {
   const { user, logout, loading: authLoading, apiFetch } = useAuth();
   const navigate = useNavigate();
@@ -382,6 +427,8 @@ export default function Dashboard() {
                   <img
                     src={currentAvatar.url}
                     alt="Current"
+                    loading="eager"
+                    decoding="async"
                     className="w-24 h-24 rounded border border-neutral-700 bg-neutral-800 object-cover"
                   />
                   <div className="flex-1 min-w-0">
@@ -564,7 +611,7 @@ export default function Dashboard() {
                         : 'border-neutral-800/50 hover:border-neutral-700'
                     }`}
                   >
-                    <img
+                    <LazyAvatarImage
                       src={avatar.url}
                       alt={avatar.name}
                       className="w-full h-full object-cover"
