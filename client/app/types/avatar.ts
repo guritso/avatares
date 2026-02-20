@@ -28,7 +28,7 @@ export interface UploadProgress {
 export function mapApiToAvatar(api: AvatarApiResponse): Avatar {
   return {
     id: api.id,
-    url: `/api/avatars/${api.id}/download`,
+    url: `/api/avatars/${api.id}`,
     name: api.image_url,
     size: api.size,
     mimeType: api.mime_type,

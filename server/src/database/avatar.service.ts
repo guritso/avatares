@@ -67,7 +67,7 @@ export class AvatarService {
   /**
    * Get avatar by ID and user ID for secure file download
    * Validates ownership before allowing access
-   * Used in GET /:id/download endpoint
+   * Used in GET /:id endpoint
    */
   async getAvatarByIdAndUser(
     avatarId: string,

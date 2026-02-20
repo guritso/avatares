@@ -125,9 +125,9 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
     }
   );
 
-  // GET /:id/download - Serve avatar file with ownership validation
+  // GET /:id - Serve avatar file with ownership validation
   fastify.get<{ Params: { id: string } }>(
-    '/:id/download',
+    '/:id',
     async function (request, reply) {
       const user = request.authUser!;
 
