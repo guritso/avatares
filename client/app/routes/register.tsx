@@ -61,12 +61,12 @@ export default function Register() {
     <div className="min-h-screen bg-neutral-950 text-neutral-200 flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
-          <div className="inline-flex items-center gap-2 mb-2">
+          <Link to="/" className="inline-flex items-center gap-2 mb-2">
             <Logo className="w-5 h-5 text-emerald-500" />
             <span className="text-lg tracking-tight font-medium text-neutral-100">
               AVATARES
             </span>
-          </div>
+          </Link>
           <p className="text-sm text-neutral-500">Create your account</p>
         </div>
 

@@ -1,6 +1,6 @@
 import type { Route } from './+types/dashboard';
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { useAuth } from '../contexts/AuthContext';
 import type { Avatar, AvatarApiResponse, UploadProgress } from '../types';
 import { mapApiToAvatar, formatBytes } from '../types/avatar';
@@ -332,12 +332,12 @@ export default function Dashboard() {
       {/* Header */}
       <header className="border-b border-neutral-800/50">
         <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-3">
+          <Link to="/" className="flex items-center gap-3">
             <Logo className="w-5 h-5 text-emerald-500" />
             <span className="text-base font-medium tracking-wide text-neutral-300">
               avatares
             </span>
-          </div>
+          </Link>
           <div className="flex items-center gap-4">
             <span className="text-sm text-neutral-500">{user.username}</span>
             <button
