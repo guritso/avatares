@@ -127,6 +127,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const loginWithGoogle = () => {
+    window.location.assign('/api/auth/google');
+  };
+
   const logout = async () => {
     try {
       await fetch('/api/auth/logout', {
@@ -140,7 +144,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, login, register, logout, refresh, apiFetch }}
+      value={{
+        user,
+        loading,
+        login,
+        loginWithGoogle,
+        register,
+        logout,
+        refresh,
+        apiFetch,
+      }}
     >
       {children}
     </AuthContext.Provider>

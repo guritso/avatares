@@ -13,7 +13,7 @@ export function meta({}: Route.MetaArgs) {
 
 export default function Register() {
   const navigate = useNavigate();
-  const { register } = useAuth();
+  const { register, loginWithGoogle } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -315,6 +315,7 @@ export default function Register() {
 
         <button
           type="button"
+          onClick={loginWithGoogle}
           className="w-full border border-neutral-800 bg-transparent py-2.5 text-sm text-neutral-400 hover:text-neutral-200 hover:border-neutral-600 transition-colors flex items-center justify-center gap-2"
         >
           <svg className="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">

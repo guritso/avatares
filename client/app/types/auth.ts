@@ -9,6 +9,7 @@ export interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<{ error?: string }>;
+  loginWithGoogle: () => void;
   register: (
     username: string,
     email: string,

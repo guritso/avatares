@@ -40,6 +40,15 @@ const options: FastifyEnvOptions = {
         type: 'string',
         default: '30d',
       },
+      GOOGLE_CLIENT_ID: {
+        type: 'string',
+      },
+      GOOGLE_CLIENT_SECRET: {
+        type: 'string',
+      },
+      GOOGLE_CALLBACK_URL: {
+        type: 'string',
+      },
       ALLOW_REGISTRATION: {
         type: 'boolean',
         default: false,
@@ -74,6 +83,9 @@ declare module 'fastify' {
       JWT_SECRET: string;
       JWT_SESSION_EXPIRES_IN: string;
       REFRESH_TOKEN_EXPIRES_IN: string;
+      GOOGLE_CLIENT_ID?: string;
+      GOOGLE_CLIENT_SECRET?: string;
+      GOOGLE_CALLBACK_URL?: string;
       ALLOW_REGISTRATION: boolean;
     };
   }

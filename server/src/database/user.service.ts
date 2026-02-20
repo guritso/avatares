@@ -53,6 +53,15 @@ export class UserService {
   }
 
   /**
+   * Find user by email
+   */
+  async findByEmail(email: string): Promise<User | null> {
+    return this.db.queryOne<User>('SELECT * FROM users WHERE email = $1', [
+      email,
+    ]);
+  }
+
+  /**
    * Find user by ID
    */
   async findById(id: string): Promise<User | null> {
