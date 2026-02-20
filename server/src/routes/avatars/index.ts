@@ -128,6 +128,14 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   // GET /:id - Serve avatar file with ownership validation
   fastify.get<{ Params: { id: string } }>(
     '/:id',
+    {
+      config: {
+        rateLimit: {
+          max: 600,
+          timeWindow: '1 minute',
+        },
+      },
+    },
     async function (request, reply) {
       const user = request.authUser!;
 
