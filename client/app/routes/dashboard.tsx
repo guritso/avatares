@@ -373,18 +373,18 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-200">
+    <div className="min-h-screen bg-neutral-950 text-neutral-200 overflow-x-hidden">
       {/* Header */}
       <header className="border-b border-neutral-800/50">
-        <div className="max-w-6xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-6xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3">
             <Logo className="w-5 h-5 text-emerald-500" />
             <span className="text-base font-medium tracking-wide text-neutral-300">
               avatares
             </span>
           </Link>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-neutral-500">{user.username}</span>
+          <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto min-w-0">
+            <span className="text-sm text-neutral-500 truncate">{user.username}</span>
             <button
               onClick={handleLogout}
               className="text-xs uppercase tracking-wider text-neutral-600 hover:text-neutral-400 transition-colors"
@@ -395,7 +395,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         {/* Error */}
         {error && (
           <div className="mb-5 flex items-center justify-between p-3 bg-red-950/20 border border-red-900/30 rounded">
@@ -410,12 +410,12 @@ export default function Dashboard() {
         )}
 
         {/* Main Grid */}
-        <div className="grid lg:grid-cols-5 gap-6">
+        <div className="grid lg:grid-cols-5 gap-4 sm:gap-6">
           {/* Left: Current Avatar & Upload */}
-          <div className="lg:col-span-2 space-y-5">
+          <div className="lg:col-span-2 space-y-5 min-w-0">
             {/* Current Avatar - maior */}
             {currentAvatar ? (
-              <div className="bg-neutral-900/30 border border-neutral-800/50 rounded p-5">
+              <div className="bg-neutral-900/30 border border-neutral-800/50 rounded p-4 sm:p-5">
                 <div className="flex items-center gap-3 mb-4">
                   <div className="w-2.5 h-2.5 rounded bg-emerald-500" />
                   <span className="text-xs uppercase tracking-wider text-emerald-500/80 font-medium">
@@ -423,7 +423,7 @@ export default function Dashboard() {
                   </span>
                 </div>
 
-                <div className="flex items-center gap-5">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
                   <img
                     src={currentAvatar.url}
                     alt="Current"
@@ -442,7 +442,7 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                <div className="flex gap-2 mt-5">
+                <div className="flex flex-wrap gap-2 mt-5">
                   <button
                     onClick={copyPublicUrl}
                     className={`flex items-center gap-2 px-4 py-2 text-xs uppercase tracking-wider rounded transition-all ${
@@ -559,7 +559,7 @@ export default function Dashboard() {
             </div>
 
             {/* Stats - maior */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="bg-neutral-900/20 border border-neutral-800/30 rounded p-4">
                 <p className="text-xs uppercase tracking-wider text-neutral-500 mb-1">
                   Avatars
@@ -580,8 +580,8 @@ export default function Dashboard() {
           </div>
 
           {/* Right: Avatar Grid */}
-          <div className="lg:col-span-3">
-            <div className="flex items-center justify-between mb-4">
+          <div className="lg:col-span-3 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-4">
               <h2 className="text-sm font-medium text-neutral-400">Library</h2>
               <span className="text-xs text-neutral-600">
                 {avatars.length} items
@@ -601,7 +601,10 @@ export default function Dashboard() {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <div
+                className="grid gap-2 sm:gap-3"
+                style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}
+              >
                 {avatars.map((avatar) => (
                   <div
                     key={avatar.id}

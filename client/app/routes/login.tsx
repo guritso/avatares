@@ -39,7 +39,7 @@ export default function Login() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-200 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-neutral-950 text-neutral-200 flex items-center justify-center p-4 overflow-x-hidden">
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-2">

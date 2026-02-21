@@ -20,16 +20,16 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-neutral-950 text-neutral-200 flex flex-col">
+    <div className="min-h-screen bg-neutral-950 text-neutral-200 flex flex-col overflow-x-hidden">
       <header className="border-b border-neutral-800">
-        <div className="max-w-5xl mx-auto px-4 py-4 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <Link to="/" className="flex items-center gap-3">
             <Logo className="w-5 h-5 text-emerald-500" />
             <span className="text-lg tracking-tight font-medium text-neutral-100">
               AVATARES
             </span>
           </Link>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end">
             {!loading && (
               <>
                 {user ? (
