@@ -71,6 +71,14 @@ const google: FastifyPluginAsync = async (fastify): Promise<void> => {
       let user = await userService.findByEmail(profile.email);
 
       if (!user) {
+        if (!fastify.config.ALLOW_REGISTRATION) {
+          reply.code(403);
+          return {
+            status: 'error',
+            message: 'Registration is disabled, contact the administrator',
+          };
+        }
+
         const preferred =
           profile.name?.trim() || profile.email.split('@')[0] || 'user';
         const username = await buildUniqueUsername(preferred, (candidate) =>
