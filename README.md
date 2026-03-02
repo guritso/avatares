@@ -26,11 +26,39 @@ pnpm build:client   # Build client only
 pnpm build:server   # Build server only
 ```
 
-## Docker
+## Docker Compose
+
+### Dev (current compose)
 
 ```bash
-docker-compose up -d --build
+docker compose -f compose.dev.yaml up -d --build
 ```
+
+### Deploy with images published to GitHub Packages (GHCR)
+
+```bash
+# optional: define owner/tag
+export GHCR_OWNER=YOUR_USER_OR_ORG
+export IMAGE_TAG=latest
+
+# if images are private
+# echo "$GITHUB_TOKEN" | docker login ghcr.io -u YOUR_USER --password-stdin
+
+docker compose up -d
+```
+
+## GitHub Packages (Docker)
+
+The workflow `.github/workflows/docker-publish.yml` publishes:
+
+- `ghcr.io/<owner>/avatares-client`
+- `ghcr.io/<owner>/avatares-server`
+
+Triggers:
+
+- `push` on `main`
+- tags `v*`
+- manual run (`workflow_dispatch`)
 
 ## API
 
