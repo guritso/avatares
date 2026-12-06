@@ -603,7 +603,7 @@ export default function Dashboard() {
             ) : (
               <div
                 className="grid gap-2 sm:gap-3"
-                style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))' }}
+                style={{ gridTemplateColumns: 'repeat(auto-fill, min(100%, 150px))' }}
               >
                 {avatars.map((avatar) => (
                   <div
