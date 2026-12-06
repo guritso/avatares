@@ -1,21 +1,15 @@
-FROM node:24-alpine AS install-env
-COPY ./server/package.json pnpm-lock.yaml /app/
+FROM node:24-alpine AS workspace
 WORKDIR /app
 RUN corepack enable
-RUN pnpm install --filter=avatares-server
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY server/package.json ./server/package.json
 
-FROM node:24-alpine AS build-env
-COPY --from=install-env /app/node_modules /app/node_modules
-COPY ./server /app
-WORKDIR /app
-RUN corepack enable
-RUN pnpm build:ts
+FROM workspace AS build-env
+RUN pnpm --filter avatares-server install --frozen-lockfile
+COPY server ./server
+RUN pnpm --filter avatares-server build:ts
 
-FROM node:24-alpine AS run-env
-COPY --from=install-env /app/package.json /app/pnpm-lock.yaml /app/
-COPY --from=build-env /app/dist /app/dist
-WORKDIR /app
-RUN corepack enable
-RUN pnpm install --filter=avatares-server --prod
-
-CMD ["pnpm", "start"]
+FROM workspace AS run-env
+RUN pnpm --filter avatares-server install --prod --frozen-lockfile
+COPY --from=build-env /app/server/dist ./server/dist
+CMD ["./server/node_modules/.bin/fastify", "start", "-l", "info", "server/dist/src/app.js"]

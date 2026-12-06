@@ -34,6 +34,9 @@ CREATE TABLE IF NOT EXISTS public.avatars (
     ON UPDATE CASCADE
 );
 
+CREATE UNIQUE INDEX IF NOT EXISTS avatars_one_current_per_user
+  ON public.avatars (user_id) WHERE is_current;
+
 -- create table for refresh tokens
 CREATE TABLE IF NOT EXISTS public.refresh_tokens (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),

@@ -7,6 +7,12 @@ const jwt_default = crypto.randomBytes(32).toString('hex');
 
 const options: FastifyEnvOptions = {
   confKey: 'config',
+  ajv: {
+    customOptions(validator) {
+      validator.opts.useDefaults = 'empty';
+      return validator;
+    },
+  },
   schema: {
     type: 'object',
     properties: {

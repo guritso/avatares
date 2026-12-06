@@ -1,19 +1,15 @@
-FROM node:24-alpine AS install-env
-COPY ./client/package.json pnpm-lock.yaml /app/
+FROM node:24-alpine AS workspace
 WORKDIR /app
 RUN corepack enable
-RUN pnpm install --filter=avatares-client
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY client/package.json ./client/package.json
 
-FROM node:24-alpine AS build-env
-COPY --from=install-env /app/node_modules /app/node_modules
-COPY ./client /app
-WORKDIR /app
-RUN corepack enable
-RUN pnpm build
+FROM workspace AS build-env
+RUN pnpm --filter avatares-client install --frozen-lockfile
+COPY client ./client
+RUN pnpm --filter avatares-client build
 
 FROM nginx:alpine
-RUN rm /etc/nginx/conf.d/default.conf
 COPY client/nginx.conf /etc/nginx/conf.d/default.conf
-WORKDIR /usr/share/nginx/html
-COPY --from=build-env /app/build/client .
+COPY --from=build-env /app/client/build/client /usr/share/nginx/html
 EXPOSE 80

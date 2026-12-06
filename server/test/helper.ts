@@ -1,37 +1,44 @@
-// This file contains code that we reuse between our tests.
-import * as path from 'node:path';
-import * as test from 'node:test';
-const helper = require('fastify-cli/helper.js');
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import type { TestContext } from 'node:test';
+import Fastify from 'fastify';
+import fp from 'fastify-plugin';
+import app from '../src/app';
 
-export type TestContext = {
-  after: typeof test.after;
-};
+export async function build(t: TestContext, databaseUrl?: string) {
+  const database = databaseUrl ? new URL(databaseUrl) : undefined;
+  const uploadDir = await mkdtemp(join(tmpdir(), 'avatares-uploads-'));
+  // Each test file runs in a separate Node process. Supply explicit settings so
+  // local .env files cannot redirect tests to a developer's database or uploads.
+  Object.assign(process.env, {
+    DATABASE_HOST: database?.hostname || '127.0.0.1',
+    DATABASE_PORT: database?.port || '5432',
+    DATABASE_NAME: database
+      ? decodeURIComponent(database.pathname.slice(1))
+      : 'avatares_test',
+    DATABASE_USER: database
+      ? decodeURIComponent(database.username)
+      : 'avatares_test',
+    DATABASE_PASS: database ? decodeURIComponent(database.password) : 'test',
+    JWT_SECRET: 'avatares-integration-test-session-secret',
+    JWT_SESSION_EXPIRES_IN: '15m',
+    REFRESH_TOKEN_EXPIRES_IN: '30d',
+    GOOGLE_CLIENT_ID: '',
+    GOOGLE_CLIENT_SECRET: '',
+    GOOGLE_CALLBACK_URL: '',
+    ALLOW_REGISTRATION: 'true',
+    UPLOAD_DIR: uploadDir,
+  });
 
-const AppPath = path.join(__dirname, '..', 'src', 'app.ts');
-
-// Fill in this config with all the configurations
-// needed for testing the application
-function config() {
-  return {
-    skipOverride: true, // Register our application with fastify-plugin
-  };
+  const server = Fastify();
+  t.after(async () => {
+    try {
+      await server.close();
+    } finally {
+      await rm(uploadDir, { recursive: true, force: true });
+    }
+  });
+  await server.register(fp(app));
+  return server;
 }
-
-// Automatically build and tear down our instance
-async function build(t: TestContext) {
-  // you can set all the options supported by the fastify CLI command
-  const argv = [AppPath];
-
-  // fastify-plugin ensures that all decorators
-  // are exposed for testing purposes, this is
-  // different from the production setup
-  const app = await helper.build(argv, config());
-
-  // Tear down our app after we are done
-  // eslint-disable-next-line no-void
-  t.after(() => void app.close());
-
-  return app;
-}
-
-export { config, build };
