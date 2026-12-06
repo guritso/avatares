@@ -41,7 +41,6 @@
   "devDependencies": {
     "@types/ms": "^2.1.0",
     "@types/node": "^24.0.8",
-    "c8": "^10.1.2",
     "concurrently": "^9.0.0",
     "fastify-tsconfig": "^3.0.0",
     "ts-node": "^10.4.0",

@@ -5,4 +5,5 @@ packages:
 allowBuilds:
   argon2: true
   esbuild: true
-  sharp: true
+  # Use the platform binaries shipped as optional dependencies.
+  sharp: false
