@@ -5,6 +5,7 @@ import { writeFile, unlink, mkdir, stat } from 'fs/promises';
 import { join } from 'path';
 import { createDatabase, createAvatarService } from '@src/database';
 import { fileTypeFromBuffer } from 'file-type';
+import { avatarDimensions, resizeAvatar } from '@src/images/avatar';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 
@@ -23,6 +24,28 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
 
     try {
       const result = await avatarService.getUserAvatars(user.id);
+
+      // Earlier uploads recorded zero dimensions. Repair their metadata on first read.
+      for (const avatar of result) {
+        if (avatar.width && avatar.height) continue;
+        if (avatar.image_url.includes('..') || avatar.image_url.includes('/'))
+          continue;
+        try {
+          const { width, height } = await avatarDimensions(
+            join(UPLOAD_DIR, avatar.image_url)
+          );
+          await db.query(
+            'UPDATE avatars SET width = $1, height = $2 WHERE id = $3 AND user_id = $4',
+            [width, height, avatar.id, user.id]
+          );
+          Object.assign(avatar, { width, height });
+        } catch (error) {
+          request.log.warn(
+            { err: error, avatarId: avatar.id },
+            'Could not restore avatar dimensions'
+          );
+        }
+      }
 
       return {
         status: 'ok',
@@ -49,7 +72,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
     const buffer = await data.toBuffer();
 
     // Validate file content using magic bytes
-    const fileType = await fileTypeFromBuffer(buffer);
+    const fileType = await fileTypeFromBuffer(buffer).catch(() => undefined);
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
 
     if (!fileType || !allowedTypes.includes(fileType.mime)) {
@@ -66,23 +89,28 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
     const filename = `${randomUUID()}.${ext}`;
     const filepath = join(UPLOAD_DIR, filename);
 
+    let dimensions: { width: number; height: number };
+    try {
+      dimensions = await avatarDimensions(buffer);
+      // Decode the upload before persisting it, including frames of animated GIFs.
+      await resizeAvatar(buffer, mimeType, 1);
+    } catch {
+      return reply
+        .code(400)
+        .send({ status: 'error', message: 'Invalid image data or dimensions' });
+    }
+
     try {
       // Save file
       await writeFile(filepath, buffer);
-
-      // Get image dimensions (basic - assumes valid image)
-      // For production, use sharp or similar
-      const size = buffer.length;
-      const width = 0; // TODO: extract with sharp
-      const height = 0; // TODO: extract with sharp
 
       const result = await avatarService.create(
         user.id,
         filename,
         mimeType,
-        size,
-        width,
-        height
+        buffer.length,
+        dimensions.width,
+        dimensions.height
       );
 
       return {
@@ -107,14 +135,12 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
       const { id } = request.params;
 
       try {
-        const belongsToUser = await avatarService.belongsToUser(id, user.id);
+        const selected = await avatarService.setAsCurrent(id, user.id);
 
-        if (!belongsToUser) {
+        if (!selected) {
           reply.status(404);
           return { status: 'error', message: 'Avatar not found' };
         }
-
-        await avatarService.setAsCurrent(id, user.id);
 
         return { status: 'ok', message: 'Avatar set as current' };
       } catch (error: any) {
@@ -166,7 +192,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
         }
 
         reply.header('Content-Type', avatar.mime_type);
-        reply.header('Cache-Control', 'public, max-age=86400'); // 24h cache
+        reply.header('Cache-Control', 'private, no-store');
 
         return reply.send(createReadStream(filepath));
       } catch (error: any) {

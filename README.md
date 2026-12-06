@@ -69,6 +69,10 @@ pnpm build:client
 pnpm build:server
 ```
 
+## Tests
+
+Run `pnpm --filter avatares-client typecheck` and `pnpm --filter avatares-server test` from the project root. To include the avatar integration test, set `AVATARES_TEST_DATABASE_URL` to a PostgreSQL test database initialized with the project schema. The test creates temporary users and uploads.
+
 ## Docker
 
 Development stack:
@@ -85,9 +89,22 @@ export IMAGE_TAG=latest
 docker compose up -d
 ```
 
+### Upgrading an existing database
+
+Fresh databases enforce one active avatar per account during initialization. For an existing database, run the migration as its owner before starting the updated API. From the project root with the PostgreSQL container running:
+
+```bash
+docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < server/db/migrations/001_one_current_avatar.sql
+```
+
+If an account already has several active avatars, the migration keeps its newest active upload selected. All uploads are retained.
+
 ## Notes
 
 - Avatar files are stored in `uploads/` (or `UPLOAD_DIR` if configured).
+- The public URL accepts `?size=` in pixels (16, 32, 48, 64, 80, 96, 128, 256, or 512). The default is 80. Uploaded images are center-cropped to a square. The authenticated download returns the original file.
+- Image processing accepts up to 48 million decoded pixels. GIF thumbnails retain animation unless the combined output frames would exceed that budget, in which case the thumbnail shows the first frame.
+- Public avatar responses require cache revalidation so the same URL reflects a new selection. Previously cached responses from older releases may remain visible until their original 24-hour lifetime expires.
 - Frontend and API are reverse-proxied by Nginx in containerized setups.
 
 ## License

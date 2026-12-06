@@ -1,6 +1,6 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { createReadStream } from 'fs';
-import { stat } from 'fs/promises';
+import { readFile } from 'fs/promises';
+import { PUBLIC_SIZES, resizeAvatar } from '@src/images/avatar';
 import { join } from 'path';
 import {
   isValidSHA256Hash,
@@ -11,8 +11,6 @@ import { createDatabase } from '@src/database';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 
-// Allowed sizes for resize
-const ALLOWED_SIZES = [16, 32, 48, 64, 80, 96, 128, 256, 512];
 const DEFAULT_SIZE = 80;
 
 interface AvatarParams {
@@ -60,10 +58,8 @@ const avatar: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
       }
 
       // Validate size
-      const requestedSize = parseInt(
-        request.query.size || String(DEFAULT_SIZE)
-      );
-      const size = ALLOWED_SIZES.includes(requestedSize)
+      const requestedSize = Number(request.query.size);
+      const size = PUBLIC_SIZES.includes(requestedSize)
         ? requestedSize
         : DEFAULT_SIZE;
 
@@ -83,43 +79,27 @@ const avatar: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           [hash]
         );
 
-        if (!result) {
-          // Return default avatar (local SVG, no external API)
-          const defaultAvatarSVG = generateDefaultAvatarSVG(hash, size);
+        reply.header('Cache-Control', 'public, no-cache');
+        if (result) {
+          const { image_url, mime_type } = result;
+          if (image_url.includes('..') || image_url.includes('/')) {
+            return reply
+              .code(400)
+              .send({ status: 'error', message: 'Invalid image path' });
+          }
 
-          reply.header('Content-Type', getSVGMimeType());
-          reply.header('Cache-Control', 'public, max-age=86400'); // 24h cache
-          return reply.send(defaultAvatarSVG);
+          try {
+            const input = await readFile(join(UPLOAD_DIR, image_url));
+            const thumbnail = await resizeAvatar(input, mime_type, size);
+            return reply.type(mime_type).send(thumbnail);
+          } catch (error) {
+            if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
+          }
         }
 
-        const { image_url, mime_type } = result;
-        const filepath = join(UPLOAD_DIR, image_url);
-
-        // Validate filename (prevent path traversal)
-        if (image_url.includes('..') || image_url.includes('/')) {
-          reply.status(400);
-          return { status: 'error', message: 'Invalid image path' };
-        }
-
-        // Check if file exists
-        try {
-          await stat(filepath);
-        } catch {
-          // File not found, return default avatar
-          const defaultAvatarSVG = generateDefaultAvatarSVG(hash, size);
-
-          reply.header('Content-Type', getSVGMimeType());
-          reply.header('Cache-Control', 'public, max-age=86400'); // 24h cache
-          return reply.send(defaultAvatarSVG);
-        }
-
-        // TODO: Implement resize with sharp if size != original
-        // For now, serve original file
-
-        reply.header('Content-Type', mime_type);
-        reply.header('Cache-Control', 'public, max-age=86400'); // 24h cache
-
-        return reply.send(createReadStream(filepath));
+        return reply
+          .type(getSVGMimeType())
+          .send(generateDefaultAvatarSVG(hash, size));
       } catch (error: any) {
         fastify.log.error(error);
         reply.code(500);

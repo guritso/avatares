@@ -79,17 +79,35 @@ export class AvatarService {
   /**
    * Set avatar as current
    */
-  async setAsCurrent(avatarId: string, userId: string): Promise<void> {
-    // Unset all user avatars
-    await this.db.query(
-      'UPDATE avatars SET is_current = false WHERE user_id = $1',
-      [userId]
-    );
+  async setAsCurrent(avatarId: string, userId: string): Promise<boolean> {
+    const client = await this.db.connect();
+    try {
+      await client.query('BEGIN');
+      // All selections for this account must observe the previous committed choice.
+      await client.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [
+        userId,
+      ]);
+      await client.query(
+        'UPDATE avatars SET is_current = false WHERE user_id = $1 AND is_current AND id <> $2',
+        [userId, avatarId]
+      );
+      const selected = await client.query(
+        'UPDATE avatars SET is_current = true WHERE user_id = $1 AND id = $2',
+        [userId, avatarId]
+      );
+      if (!selected.rowCount) {
+        await client.query('ROLLBACK');
+        return false;
+      }
 
-    // Set selected as active
-    await this.db.query('UPDATE avatars SET is_current = true WHERE id = $1', [
-      avatarId,
-    ]);
+      await client.query('COMMIT');
+      return true;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
   }
 
   /**
@@ -108,17 +126,6 @@ export class AvatarService {
     await this.db.query('DELETE FROM avatars WHERE id = $1', [avatarId]);
 
     return avatar;
-  }
-
-  /**
-   * Check if avatar belongs to user
-   */
-  async belongsToUser(avatarId: string, userId: string): Promise<boolean> {
-    const result = await this.db.queryOne<{ count: number }>(
-      'SELECT COUNT(*) as count FROM avatars WHERE id = $1 AND user_id = $2',
-      [avatarId, userId]
-    );
-    return (result?.count || 0) > 0;
   }
 }
 
