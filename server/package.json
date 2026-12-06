@@ -7,7 +7,7 @@
     "test": "test"
   },
   "scripts": {
-    "test": "tsc -p test/tsconfig.json && tsc-alias -p test/tsconfig.json && node --experimental-test-coverage --test \"dist/test/**/*.test.js\"",
+    "test": "tsc -p test/tsconfig.json && tsc-alias -p tsconfig.json && node --experimental-test-coverage --test \"dist/test/**/*.test.js\"",
     "start": "fastify start -l info dist/src/app.js",
     "build:ts": "rm -rf dist && tsc && tsc-alias",
     "watch:ts": "concurrently \"tsc -w\" \"tsc-alias -w\"",

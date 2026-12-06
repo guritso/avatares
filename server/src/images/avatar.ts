@@ -37,3 +37,15 @@ export async function resizeAvatar(
   }
   return image.autoOrient().resize(size, size, { fit: 'cover' }).toBuffer();
 }
+
+export async function cropGif(
+  input: Buffer,
+  left: number,
+  top: number,
+  size: number
+) {
+  return sharp(input, { animated: true, limitInputPixels: MAX_PIXELS })
+    .extract({ left, top, width: size, height: size })
+    .gif({ keepDuplicateFrames: true })
+    .toBuffer();
+}
