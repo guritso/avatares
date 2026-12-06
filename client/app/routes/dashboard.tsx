@@ -495,85 +495,87 @@ export default function Dashboard() {
               </div>
             )}
 
-            {pendingFile ? (
+            <button
+              type="button"
+              onDragOver={handleDragOver}
+              onDragLeave={handleDragLeave}
+              onDrop={handleDrop}
+              onClick={(e) => {
+                e.currentTarget.focus();
+                fileInputRef.current?.click();
+              }}
+              className={`relative w-full text-left cursor-pointer rounded border-2 border-dashed transition-all ${
+                isDragging
+                  ? 'border-emerald-500/50 bg-emerald-950/10'
+                  : uploadProgress.status === 'error'
+                    ? 'border-red-500/30 bg-red-950/5'
+                    : uploadProgress.status === 'complete'
+                      ? 'border-emerald-500/30 bg-emerald-950/10'
+                      : 'border-neutral-800/50 bg-neutral-900/20 hover:border-neutral-700 hover:bg-neutral-900/40'
+              }`}
+            >
+              <div className="p-5 flex items-center gap-4">
+                <div
+                  className={`p-3 rounded ${
+                    uploadProgress.status === 'error'
+                      ? 'bg-red-950/30 text-red-500'
+                      : uploadProgress.status === 'complete'
+                        ? 'bg-emerald-950/30 text-emerald-500'
+                        : uploadProgress.status === 'uploading'
+                          ? 'bg-emerald-950/30 text-emerald-500'
+                          : 'bg-neutral-800/50 text-neutral-500'
+                  }`}
+                >
+                  <UploadIcon />
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  {uploadProgress.status === 'uploading' ? (
+                    <>
+                      <p className="text-sm text-neutral-300 font-medium">
+                        Uploading... {uploadProgress.progress}%
+                      </p>
+                      <div className="mt-2 h-1.5 bg-neutral-800 rounded overflow-hidden">
+                        <div
+                          className="h-full bg-emerald-500 transition-all"
+                          style={{ width: `${uploadProgress.progress}%` }}
+                        />
+                      </div>
+                    </>
+                  ) : uploadProgress.status === 'error' ? (
+                    <p className="text-sm text-red-400">
+                      {uploadProgress.message}
+                    </p>
+                  ) : uploadProgress.status === 'complete' ? (
+                    <p className="text-sm text-emerald-400 font-medium">
+                      Uploaded!
+                    </p>
+                  ) : (
+                    <>
+                      <p className="text-sm text-neutral-300 font-medium">
+                        Drop or click to upload
+                      </p>
+                      <p className="text-xs text-neutral-600 mt-1">
+                        PNG, JPG, GIF · Max 5MB
+                      </p>
+                    </>
+                  )}
+                </div>
+              </div>
+            </button>
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/gif"
+              onChange={handleFileSelect}
+              className="hidden"
+            />
+            {pendingFile && (
               <AvatarCrop
                 file={pendingFile}
                 onCancel={() => setPendingFile(null)}
                 onSave={uploadCrop}
               />
-            ) : (
-              <div
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
-                onClick={() => fileInputRef.current?.click()}
-                className={`relative cursor-pointer rounded border-2 border-dashed transition-all ${
-                  isDragging
-                    ? 'border-emerald-500/50 bg-emerald-950/10'
-                    : uploadProgress.status === 'error'
-                      ? 'border-red-500/30 bg-red-950/5'
-                      : uploadProgress.status === 'complete'
-                        ? 'border-emerald-500/30 bg-emerald-950/10'
-                        : 'border-neutral-800/50 bg-neutral-900/20 hover:border-neutral-700 hover:bg-neutral-900/40'
-                }`}
-              >
-                <div className="p-5 flex items-center gap-4">
-                  <div
-                    className={`p-3 rounded ${
-                      uploadProgress.status === 'error'
-                        ? 'bg-red-950/30 text-red-500'
-                        : uploadProgress.status === 'complete'
-                          ? 'bg-emerald-950/30 text-emerald-500'
-                          : uploadProgress.status === 'uploading'
-                            ? 'bg-emerald-950/30 text-emerald-500'
-                            : 'bg-neutral-800/50 text-neutral-500'
-                    }`}
-                  >
-                    <UploadIcon />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    {uploadProgress.status === 'uploading' ? (
-                      <>
-                        <p className="text-sm text-neutral-300 font-medium">
-                          Uploading... {uploadProgress.progress}%
-                        </p>
-                        <div className="mt-2 h-1.5 bg-neutral-800 rounded overflow-hidden">
-                          <div
-                            className="h-full bg-emerald-500 transition-all"
-                            style={{ width: `${uploadProgress.progress}%` }}
-                          />
-                        </div>
-                      </>
-                    ) : uploadProgress.status === 'error' ? (
-                      <p className="text-sm text-red-400">
-                        {uploadProgress.message}
-                      </p>
-                    ) : uploadProgress.status === 'complete' ? (
-                      <p className="text-sm text-emerald-400 font-medium">
-                        Uploaded!
-                      </p>
-                    ) : (
-                      <>
-                        <p className="text-sm text-neutral-300 font-medium">
-                          Drop or click to upload
-                        </p>
-                        <p className="text-xs text-neutral-600 mt-1">
-                          PNG, JPG, GIF · Max 5MB
-                        </p>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/jpeg,image/png,image/gif"
-                  onChange={handleFileSelect}
-                  className="hidden"
-                />
-              </div>
             )}
 
             {/* Stats - maior */}
