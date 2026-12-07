@@ -62,3 +62,29 @@ test('GIF crop saves the selected off-center pixels in every frame', async () =>
     [0, 0, 255, 255, 255, 0]
   );
 });
+
+test('GIF input budget counts all frames independently of the thumbnail budget', async () => {
+  const single = await sharp({
+    create: { width: 320, height: 240, channels: 3, background: 'red' },
+  })
+    .gif()
+    .toBuffer();
+  // Reuse the encoded frame to build a long animation without allocating its pixels.
+  const paletteBytes = single[10] & 0x80 ? 3 * (2 << (single[10] & 7)) : 0;
+  const header = single.subarray(0, 13 + paletteBytes);
+  const frame = single.subarray(header.length, -1);
+  const animation = (frames: number) =>
+    Buffer.concat([
+      header,
+      ...Array<Buffer>(frames).fill(frame),
+      single.subarray(-1),
+    ]);
+  assert.deepEqual(await avatarDimensions(animation(1044)), {
+    width: 320,
+    height: 240,
+  });
+  await assert.rejects(
+    avatarDimensions(animation(1251)),
+    /96 million decoded pixels/
+  );
+});

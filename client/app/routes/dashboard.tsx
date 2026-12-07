@@ -163,9 +163,18 @@ export default function Dashboard() {
   const [error, setError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<UploadProgress>({
-    progress: 0,
+
     status: 'idle',
   });
+  useEffect(() => {
+    if (uploadProgress.status !== 'complete' && uploadProgress.status !== 'error') return;
+    const timer = setTimeout(
+      () => setUploadProgress({ status: 'idle' }),
+      uploadProgress.status === 'complete' ? 1000 : 4000
+    );
+    return () => clearTimeout(timer);
+  }, [uploadProgress]);
+
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
   const [copiedPublic, setCopiedPublic] = useState(false);
@@ -284,23 +293,15 @@ export default function Dashboard() {
     const allowedTypes = ['image/jpeg', 'image/png', 'image/gif'];
     if (!allowedTypes.includes(file.type)) {
       setUploadProgress({
-        progress: 0,
+
         status: 'error',
         message: 'PNG, JPG, GIF only',
       });
-      setTimeout(
-        () => setUploadProgress({ progress: 0, status: 'idle' }),
-        2500
-      );
       return;
     }
 
     if (file.size > 5 * 1024 * 1024) {
-      setUploadProgress({ progress: 0, status: 'error', message: 'Max 5MB' });
-      setTimeout(
-        () => setUploadProgress({ progress: 0, status: 'idle' }),
-        2500
-      );
+      setUploadProgress({ status: 'error', message: 'Max 5MB' });
       return;
     }
 
@@ -310,7 +311,10 @@ export default function Dashboard() {
 
   const uploadCrop = async (file: File, crop?: Crop) => {
     setPendingFile(null);
-    setUploadProgress({ progress: 0, status: 'uploading' });
+    setUploadProgress({
+      status: 'uploading',
+      message: crop ? 'Uploading and cropping animated GIF…' : 'Uploading avatar…',
+    });
 
     try {
       const formData = new FormData();
@@ -332,22 +336,14 @@ export default function Dashboard() {
       }
 
       const newAvatar = data.data as AvatarApiResponse;
-      setUploadProgress({ progress: 100, status: 'complete' });
+      setUploadProgress({ status: 'complete' });
       setAvatars((prev) => [mapApiToAvatar(newAvatar), ...prev]);
-      setTimeout(
-        () => setUploadProgress({ progress: 0, status: 'idle' }),
-        1000
-      );
     } catch (err) {
       setUploadProgress({
-        progress: 0,
+
         status: 'error',
         message: err instanceof Error ? err.message : 'Upload failed',
       });
-      setTimeout(
-        () => setUploadProgress({ progress: 0, status: 'idle' }),
-        2500
-      );
     }
 
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -497,6 +493,7 @@ export default function Dashboard() {
 
             <button
               type="button"
+              disabled={uploadProgress.status === 'uploading'}
               onDragOver={handleDragOver}
               onDragLeave={handleDragLeave}
               onDrop={handleDrop}
@@ -531,17 +528,10 @@ export default function Dashboard() {
 
                 <div className="flex-1 min-w-0">
                   {uploadProgress.status === 'uploading' ? (
-                    <>
-                      <p className="text-sm text-neutral-300 font-medium">
-                        Uploading... {uploadProgress.progress}%
-                      </p>
-                      <div className="mt-2 h-1.5 bg-neutral-800 rounded overflow-hidden">
-                        <div
-                          className="h-full bg-emerald-500 transition-all"
-                          style={{ width: `${uploadProgress.progress}%` }}
-                        />
-                      </div>
-                    </>
+                    <p role="status" className="flex items-center gap-2 text-sm text-neutral-300 font-medium">
+                      <span aria-hidden="true" className="h-3 w-3 rounded-full border border-emerald-500 border-r-transparent motion-safe:animate-spin" />
+                      {uploadProgress.message}
+                    </p>
                   ) : uploadProgress.status === 'error' ? (
                     <p className="text-sm text-red-400">
                       {uploadProgress.message}

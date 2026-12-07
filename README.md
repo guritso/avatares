@@ -102,8 +102,9 @@ If an account already has several active avatars, the migration keeps its newest
 ## Notes
 
 - Avatar files are stored in `uploads/` (or `UPLOAD_DIR` if configured).
+- After upload the API generates the default 80×80 thumbnail in the background. Other sizes and thumbnails for earlier uploads are generated on first request. They persist under `UPLOAD_DIR/thumbnails/<avatar-id>/` on the uploads volume and are removed with the avatar.
 - The public URL accepts `?size=` in pixels (16, 32, 48, 64, 80, 96, 128, 256, or 512). The default is 80. Uploaded images are center-cropped to a square. The authenticated download returns the original file.
-- Image processing accepts up to 48 million decoded pixels. GIF thumbnails retain animation unless the combined output frames would exceed that budget, in which case the thumbnail shows the first frame.
+- Each input frame can contain up to 48 million pixels. Animated GIF uploads can contain up to 96 million pixels across all frames. GIF thumbnails retain animation unless the combined output frames would exceed 48 million pixels, in which case the thumbnail shows the first frame.
 - Public avatar responses require cache revalidation so the same URL reflects a new selection. Previously cached responses from older releases may remain visible until their original 24-hour lifetime expires.
 - Frontend and API are reverse-proxied by Nginx in containerized setups.
 

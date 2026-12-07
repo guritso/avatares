@@ -20,7 +20,6 @@ export interface Avatar {
 }
 
 export interface UploadProgress {
-  progress: number;
   status: 'idle' | 'uploading' | 'complete' | 'error';
   message?: string;
 }

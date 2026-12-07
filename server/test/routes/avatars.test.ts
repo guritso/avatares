@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFile, stat } from 'node:fs/promises';
+import { join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
 import type { FastifyInstance } from 'fastify';
@@ -123,13 +125,24 @@ test(
           cookies,
         });
       assert.equal((await select(red.id, other.cookies)).statusCode, 404);
+      let validator = '';
       for (const [id, rgb] of [
         [red.id, [255, 0, 0]],
         [blue.id, [0, 0, 255]],
       ] as const) {
         assert.equal((await select(id)).statusCode, 200);
-        const current = await app.inject({ url: publicUrl });
+        const current = await app.inject({
+          url: publicUrl,
+          headers: { 'if-none-match': validator },
+        });
         assert.equal(current.statusCode, 200);
+        validator = String(current.headers.etag);
+        const unchanged = await app.inject({
+          url: publicUrl,
+          headers: { 'if-none-match': validator },
+        });
+        assert.equal(unchanged.statusCode, 304);
+        assert.equal(unchanged.payload, '');
         assert.match(String(current.headers['cache-control']), /no-cache/);
         const { data, info } = await sharp(current.rawPayload)
           .removeAlpha()
@@ -168,6 +181,21 @@ test(
           .length,
         1
       );
+      // This size was never requested by the public route.
+      const directory = join(process.env.UPLOAD_DIR!, 'thumbnails', red.id);
+      await t.waitFor(async () => {
+        const preview = await sharp(
+          await readFile(join(directory, '80.png'))
+        ).metadata();
+        assert.equal(preview.width, 80);
+      });
+      const removed = await app.inject({
+        method: 'DELETE',
+        url: '/api/avatars/' + red.id,
+        cookies: owner.cookies,
+      });
+      assert.equal(removed.statusCode, 200);
+      await assert.rejects(stat(directory), { code: 'ENOENT' });
     } finally {
       await app.pg.query('DELETE FROM users WHERE id = ANY($1::uuid[])', [
         createdUsers,

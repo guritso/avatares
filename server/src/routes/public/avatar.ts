@@ -1,6 +1,7 @@
 import type { FastifyPluginAsync } from 'fastify';
-import { readFile } from 'fs/promises';
-import { PUBLIC_SIZES, resizeAvatar } from '@src/images/avatar';
+import { stat } from 'fs/promises';
+import { DEFAULT_SIZE } from '@src/images/thumbnail-cache';
+import { PUBLIC_SIZES } from '@src/images/avatar';
 import { join } from 'path';
 import {
   isValidSHA256Hash,
@@ -10,8 +11,6 @@ import {
 import { createDatabase } from '@src/database';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
-
-const DEFAULT_SIZE = 80;
 
 interface AvatarParams {
   hash: string;
@@ -68,10 +67,11 @@ const avatar: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
       try {
         // Find user by email_hash and get active avatar
         const result = await db.queryOne<{
+          id: string;
           image_url: string;
           mime_type: string;
         }>(
-          `SELECT a.image_url, a.mime_type 
+          `SELECT a.id, a.image_url, a.mime_type
            FROM avatars a
            INNER JOIN users u ON a.user_id = u.id
            WHERE u.email_hash = $1 AND a.is_current = true
@@ -89,9 +89,28 @@ const avatar: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           }
 
           try {
-            const input = await readFile(join(UPLOAD_DIR, image_url));
-            const thumbnail = await resizeAvatar(input, mime_type, size);
-            return reply.type(mime_type).send(thumbnail);
+            const path = join(UPLOAD_DIR, image_url);
+            const file = await stat(path);
+            const key = `${image_url}-${file.size}-${file.mtimeMs}-${size}`;
+            const etag = `W/"v1-${key}"`;
+            const validators = request.headers['if-none-match']
+              ?.split(',')
+              .map((tag) => tag.trim());
+            if (
+              validators?.some(
+                (tag) =>
+                  tag === '*' || tag.replace(/^W\//, '') === etag.slice(2)
+              )
+            ) {
+              return reply.header('ETag', etag).code(304).send();
+            }
+            const thumbnail = await fastify.getThumbnail(
+              result.id,
+              image_url,
+              mime_type,
+              size
+            );
+            return reply.header('ETag', etag).type(mime_type).send(thumbnail);
           } catch (error) {
             if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
           }

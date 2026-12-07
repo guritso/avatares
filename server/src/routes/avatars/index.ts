@@ -4,8 +4,14 @@ import { createReadStream } from 'fs';
 import { writeFile, unlink, mkdir, stat } from 'fs/promises';
 import { join } from 'path';
 import { createDatabase, createAvatarService } from '@src/database';
+import { DEFAULT_SIZE } from '@src/images/thumbnail-cache';
 import { fileTypeFromBuffer } from 'file-type';
-import { avatarDimensions, cropGif, resizeAvatar } from '@src/images/avatar';
+import {
+  avatarDimensions,
+  cropGif,
+  GifPixelLimitError,
+  resizeAvatar,
+} from '@src/images/avatar';
 
 const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
 
@@ -127,16 +133,20 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
               .send({ status: 'error', message: 'Cropped GIF exceeds 5 MB' });
           }
           dimensions = { width: size, height: size };
+        } else {
+          // Cropping already decoded all frames. Validate uncropped uploads here.
+          await resizeAvatar(buffer, mimeType, 1);
         }
-        // Decode the upload before persisting it, including frames of animated GIFs.
-        await resizeAvatar(buffer, mimeType, 1);
-      } catch {
-        return reply
-          .code(400)
-          .send({
-            status: 'error',
-            message: 'Invalid image data or dimensions',
-          });
+      } catch (error) {
+        if (error instanceof GifPixelLimitError) {
+          return reply
+            .code(413)
+            .send({ status: 'error', message: error.message });
+        }
+        return reply.code(400).send({
+          status: 'error',
+          message: 'Invalid image data or dimensions',
+        });
       }
 
       try {
@@ -151,6 +161,15 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           dimensions.width,
           dimensions.height
         );
+
+        void fastify
+          .getThumbnail(result.id, filename, mimeType, DEFAULT_SIZE)
+          .catch((error) => {
+            fastify.log.warn(
+              { err: error, avatarId: result.id },
+              'Default thumbnail generation failed'
+            );
+          });
 
         return {
           status: 'ok',
@@ -262,6 +281,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
         // Delete file
         const filepath = join(UPLOAD_DIR, avatar.image_url);
         await unlink(filepath).catch(() => {});
+        await fastify.removeThumbnails(avatar.id);
 
         return { status: 'ok', message: 'Avatar deleted' };
       } catch (error: any) {
