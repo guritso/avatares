@@ -64,7 +64,7 @@ async function upload(
   assert.equal(response.statusCode, 200, response.payload);
   const { id, width, height } = response.json().data;
   assert.deepEqual([width, height], [4, 3]);
-  return { id, image };
+  return { id, image, isCurrent: response.json().data.is_current };
 }
 
 test(
@@ -87,7 +87,19 @@ test(
       assert.match(String(fallback.headers['cache-control']), /no-cache/);
 
       const red = await upload(app, owner.cookies, 'red');
+      assert.equal(red.isCurrent, true);
       const blue = await upload(app, owner.cookies, 'blue');
+      assert.equal(blue.isCurrent, false);
+      const active = await app.inject({ url: publicUrl });
+      assert.equal(active.statusCode, 200);
+      const pixels = await sharp(active.rawPayload).removeAlpha().raw().toBuffer();
+      assert.deepEqual([...pixels.subarray(0, 3)], [255, 0, 0]);
+
+      const simultaneous = await Promise.all([
+        upload(app, other.cookies, 'red'),
+        upload(app, other.cookies, 'blue'),
+      ]);
+      assert.equal(simultaneous.filter((avatar) => avatar.isCurrent).length, 1);
       await app.pg.query(
         'UPDATE avatars SET width = 0, height = 0 WHERE id = $1',
         [red.id]

@@ -7,6 +7,9 @@ import { mapApiToAvatar, formatBytes } from '../types/avatar';
 import { AvatarCrop, type Crop } from '../components/AvatarCrop';
 import { Logo } from '../components/Logo';
 
+const publicSizes = [16, 32, 48, 64, 80, 96, 128, 256, 512];
+const maxPublicSize = Math.max(...publicSizes);
+
 export function meta({}: Route.MetaArgs) {
   return [
     { title: 'Dashboard | Avatares' },
@@ -177,7 +180,7 @@ export default function Dashboard() {
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
-  const [publicSize, setPublicSize] = useState(80);
+  const [publicSize, setPublicSize] = useState(maxPublicSize);
   const [copiedUrl, setCopiedUrl] = useState('');
   const publicUrlInput = useRef<HTMLInputElement>(null);
   const publicUrl = user
@@ -444,17 +447,30 @@ export default function Dashboard() {
                 </div>
 
                 <div className="flex flex-col items-start gap-3">
-                  <img
-                    key={`${currentAvatar.id}-${publicSize}`}
-                    src={publicUrl}
-                    width={publicSize}
-                    height={publicSize}
-                    alt={`Public avatar preview at ${publicSize} pixels`}
-                    loading="eager"
-                    decoding="async"
-                    className="h-auto max-w-full rounded bg-neutral-800"
-                  />
-                  <div className="flex-1 min-w-0">
+                  <div
+                    className="relative mx-auto grid aspect-square w-full place-items-center overflow-hidden rounded border border-neutral-700 bg-neutral-950"
+                    style={{ maxWidth: maxPublicSize }}
+                  >
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 100 100"
+                      className="absolute inset-0 h-full w-full stroke-neutral-700"
+                    >
+                      <path
+                        d="M0 0L100 100M100 0L0 100"
+                        vectorEffect="non-scaling-stroke"
+                      />
+                    </svg>
+                    <img
+                      key={`${currentAvatar.id}-${publicSize}`}
+                      src={`${publicUrl}&v=${currentAvatar.id}`}
+                      alt={`Public avatar preview at ${publicSize} pixels`}
+                      decoding="async"
+                      style={{ width: `${(publicSize / maxPublicSize) * 100}%` }}
+                      className="absolute aspect-square bg-neutral-900 object-contain ring-1 ring-neutral-500"
+                    />
+                  </div>
+                  <div className="w-full min-w-0">
                     <p className="text-sm text-neutral-300 truncate font-medium">
                       {currentAvatar.name}
                     </p>
@@ -476,7 +492,7 @@ export default function Dashboard() {
                       }}
                       className="mt-1 block rounded border border-neutral-700 bg-neutral-900 px-2 py-2 text-neutral-200"
                     >
-                      {[16, 32, 48, 64, 80, 96, 128, 256, 512].map((size) => (
+                      {publicSizes.map((size) => (
                         <option key={size} value={size}>{size} px</option>
                       ))}
                     </select>

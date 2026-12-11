@@ -30,27 +30,30 @@ export class AvatarService {
     width: number,
     height: number
   ): Promise<AvatarResponse> {
-    const avatar = await this.db.queryOne<Avatar>(
-      `INSERT INTO avatars (user_id, image_url, mime_type, size, width, height, is_current)
-       VALUES ($1, $2, $3, $4, $5, $6, false)
-       RETURNING id, image_url, mime_type, size, width, height, is_current, created_at`,
-      [userId, imageUrl, mimeType, size, width, height]
-    );
-
-    if (!avatar) {
-      throw new Error('Failed to create avatar');
+    const client = await this.db.connect();
+    try {
+      await client.query('BEGIN');
+      // Serialize first uploads with each other and with manual selections.
+      await client.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [
+        userId,
+      ]);
+      const result = await client.query<AvatarResponse>(
+        `INSERT INTO avatars (user_id, image_url, mime_type, size, width, height, is_current)
+         VALUES ($1, $2, $3, $4, $5, $6,
+                 NOT EXISTS (SELECT 1 FROM avatars WHERE user_id = $1))
+         RETURNING id, image_url, mime_type, size, width, height, is_current, created_at`,
+        [userId, imageUrl, mimeType, size, width, height]
+      );
+      const avatar = result.rows[0];
+      if (!avatar) throw new Error('Failed to create avatar');
+      await client.query('COMMIT');
+      return avatar;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
     }
-
-    return {
-      id: avatar.id,
-      image_url: avatar.image_url,
-      mime_type: avatar.mime_type,
-      size: avatar.size,
-      width: avatar.width,
-      height: avatar.height,
-      is_current: avatar.is_current,
-      created_at: avatar.created_at,
-    };
   }
 
   /**
