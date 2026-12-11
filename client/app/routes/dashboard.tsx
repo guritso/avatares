@@ -177,7 +177,18 @@ export default function Dashboard() {
 
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [downloadedId, setDownloadedId] = useState<string | null>(null);
-  const [copiedPublic, setCopiedPublic] = useState(false);
+  const [publicSize, setPublicSize] = useState(80);
+  const [copiedUrl, setCopiedUrl] = useState('');
+  const publicUrlInput = useRef<HTMLInputElement>(null);
+  const publicUrl = user
+    ? new URL(`/avatar/${user.email_hash}?size=${publicSize}`, window.location.origin).href
+    : '';
+  const copiedPublic = copiedUrl !== '' && copiedUrl === publicUrl;
+  useEffect(() => {
+    if (!copiedUrl) return;
+    const timeout = setTimeout(() => setCopiedUrl(''), 2000);
+    return () => clearTimeout(timeout);
+  }, [copiedUrl]);
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -357,11 +368,13 @@ export default function Dashboard() {
   };
 
   const copyPublicUrl = async () => {
-    if (!user) return;
-    const publicUrl = `${window.location.origin}/avatar/${user.email_hash}`;
-    await navigator.clipboard.writeText(publicUrl);
-    setCopiedPublic(true);
-    setTimeout(() => setCopiedPublic(false), 2000);
+    try {
+      await navigator.clipboard.writeText(publicUrl);
+      setCopiedUrl(publicUrl);
+    } catch {
+      publicUrlInput.current?.select();
+      setError('Select and copy the public URL manually.');
+    }
   };
 
   const handleDownload = (id: string) => {
@@ -430,13 +443,16 @@ export default function Dashboard() {
                   </span>
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5">
+                <div className="flex flex-col items-start gap-3">
                   <img
-                    src={currentAvatar.url}
-                    alt="Current"
+                    key={`${currentAvatar.id}-${publicSize}`}
+                    src={publicUrl}
+                    width={publicSize}
+                    height={publicSize}
+                    alt={`Public avatar preview at ${publicSize} pixels`}
                     loading="eager"
                     decoding="async"
-                    className="w-24 h-24 rounded border border-neutral-700 bg-neutral-800 object-cover"
+                    className="h-auto max-w-full rounded bg-neutral-800"
                   />
                   <div className="flex-1 min-w-0">
                     <p className="text-sm text-neutral-300 truncate font-medium">
@@ -447,6 +463,31 @@ export default function Dashboard() {
                       {currentAvatar.createdAt}
                     </p>
                   </div>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-end gap-2">
+                  <label className="text-xs text-neutral-400">
+                    Size
+                    <select
+                      value={publicSize}
+                      onChange={(e) => {
+                        setPublicSize(Number(e.target.value));
+                        setCopiedUrl('');
+                      }}
+                      className="mt-1 block rounded border border-neutral-700 bg-neutral-900 px-2 py-2 text-neutral-200"
+                    >
+                      {[16, 32, 48, 64, 80, 96, 128, 256, 512].map((size) => (
+                        <option key={size} value={size}>{size} px</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="min-w-0 flex-1 text-xs text-neutral-400">
+                    Public URL
+                    <input ref={publicUrlInput} readOnly value={publicUrl}
+                      onFocus={(e) => e.currentTarget.select()}
+                      className="mt-1 block w-full rounded border border-neutral-700 bg-neutral-900 px-2 py-2 text-neutral-200"
+                    />
+                  </label>
                 </div>
 
                 <div className="flex flex-wrap gap-2 mt-5">
