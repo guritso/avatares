@@ -13,10 +13,18 @@ import {
   resizeAvatar,
 } from '@src/images/avatar';
 
-const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
-
 const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
-  fastify.addHook('preHandler', fastify.authenticate);
+  const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
+  fastify.addHook('preHandler', fastify.authenticateAvatar);
+
+  fastify.addHook('preValidation', async (request, reply) => {
+    const { id } = request.params as { id?: string };
+    if (id && !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(id)) {
+      return reply
+        .code(400)
+        .send({ status: 'error', message: 'Invalid avatar ID' });
+    }
+  });
 
   // Ensure uploads directory exists
   await mkdir(UPLOAD_DIR, { recursive: true });
@@ -65,7 +73,14 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
   });
 
   // POST / - Upload new avatar
-  fastify.post<{ Querystring: { left?: number; top?: number; size?: number } }>(
+  fastify.post<{
+    Querystring: {
+      left?: number;
+      top?: number;
+      size?: number;
+      publishIfFirst?: boolean;
+    };
+  }>(
     '/',
     {
       schema: {
@@ -75,6 +90,7 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
             left: { type: 'integer', minimum: 0 },
             top: { type: 'integer', minimum: 0 },
             size: { type: 'integer', minimum: 1 },
+            publishIfFirst: { type: 'boolean' },
           },
         },
       },
@@ -159,7 +175,8 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           mimeType,
           buffer.length,
           dimensions.width,
-          dimensions.height
+          dimensions.height,
+          request.query.publishIfFirst
         );
 
         void fastify
@@ -253,6 +270,15 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
         reply.header('Content-Type', avatar.mime_type);
         reply.header('Cache-Control', 'private, no-store');
 
+        if ((request.query as { preview?: string }).preview === '1') {
+          const image = await fastify.getThumbnail(
+            id,
+            avatar.image_url,
+            avatar.mime_type,
+            256
+          );
+          return reply.send(image);
+        }
         return reply.send(createReadStream(filepath));
       } catch (error: any) {
         fastify.log.error(error);
@@ -280,7 +306,12 @@ const avatars: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
 
         // Delete file
         const filepath = join(UPLOAD_DIR, avatar.image_url);
-        await unlink(filepath).catch(() => {});
+        if (
+          !avatar.image_url.includes('..') &&
+          !avatar.image_url.includes('/')
+        ) {
+          await unlink(filepath).catch((error) => request.log.warn(error));
+        }
         await fastify.removeThumbnails(avatar.id);
 
         return { status: 'ok', message: 'Avatar deleted' };

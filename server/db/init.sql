@@ -10,12 +10,16 @@ CREATE TABLE IF NOT EXISTS public.users (
   email TEXT NOT NULL UNIQUE,
   email_hash TEXT NOT NULL UNIQUE,
   password_hash TEXT NOT NULL,
+  api_key_seed BYTEA NOT NULL DEFAULT gen_random_bytes(32),
   last_login TIMESTAMPTZ,
+  suspended_at TIMESTAMPTZ,
   updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
   created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP
 );
 
--- ceate table for avatars
+CREATE INDEX IF NOT EXISTS users_registration_order ON public.users (created_at, id);
+
+-- create table for avatars
 CREATE TABLE IF NOT EXISTS public.avatars (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL,
@@ -33,6 +37,8 @@ CREATE TABLE IF NOT EXISTS public.avatars (
     ON DELETE CASCADE
     ON UPDATE CASCADE
 );
+
+CREATE INDEX IF NOT EXISTS avatars_user_id ON public.avatars (user_id);
 
 CREATE UNIQUE INDEX IF NOT EXISTS avatars_one_current_per_user
   ON public.avatars (user_id) WHERE is_current;

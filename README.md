@@ -13,8 +13,45 @@ It includes:
 - Fastify + TypeScript API
 - PostgreSQL database
 - JWT session + refresh token flow
+- One automatic API key per account for managing avatars
+- Account administration and reversible moderation at `/admin`
+- A browser-based photo booth with six screen prints, duotone inks and PNG export
+- An avatar library with crop controls and URL, HTML or Markdown sharing
 - Local avatar upload/storage (`jpeg`, `png`, `gif`)
 - Public avatar endpoint by email hash (`/avatar/:hash`)
+
+## Photo booth
+
+Open the home page to try a print or open your own JPG, PNG or WebP up to 5 MB. Zoom in and drag, or focus the preview and use the arrow keys. Choose a square or transparent circle and download a 128, 256 or 512 pixel PNG. Editing and downloading run entirely in your browser.
+
+**Save to library** carries the finished PNG through sign-in for review. Only **Save print** uploads it. The first avatar is public automatically. Later uploads stay private until you select **Set active**. For an animated GIF, use the upload area in **My avatars**.
+
+Your public link works before the first upload. Without an active avatar it displays a geometric pattern generated from the email hash. Publishing another avatar keeps the same link.
+
+If you are integrating with the API, use `POST /api/avatars?publishIfFirst=false` for a private upload, even when the library is empty. Omitting the parameter keeps the default first-upload behavior.
+
+## API keys
+
+Every account gets one key automatically, including accounts created with Google. Sign in and open **Account** from the footer or the account icon in the header. Use **Copy key** to copy it while it stays hidden, or **Show** to read it. **Rotate key** asks for confirmation and immediately invalidates the old key. Update any apps that used it.
+
+Keep the key private. Store it in a secret manager or an environment variable on your server. Use HTTPS outside localhost and send the key in the `Authorization` header. Keep it out of URLs, browser code and source control.
+
+```sh
+curl -H "Authorization: Bearer $AVATARES_API_KEY" \
+  http://localhost:3332/api/avatars
+```
+
+| Request | Access |
+| --- | --- |
+| `GET /api/avatars` | List your avatars |
+| `POST /api/avatars` | Upload a multipart image in the `file` field |
+| `GET /api/avatars/:id` | Download one of your originals |
+| `PATCH /api/avatars/:id/current` | Make an avatar public |
+| `DELETE /api/avatars/:id` | Delete an avatar |
+
+Keys only work on the owner's avatar library. The admin panel, account details and key management require a browser session. Signing out leaves the key active. Suspending an account blocks its key until the account is restored.
+
+The database stores a random seed per account. The API derives the key using a separate signing secret generated on first start at `UPLOAD_DIR/.avatares/api-key.secret`. Back up this private file securely, share the same volume across API instances and keep the uploads directory out of your web server's static files. Losing the file invalidates all existing keys.
 
 ## Tech Stack
 
@@ -49,10 +86,13 @@ Main variables:
 - `DATABASE_NAME`, `DATABASE_HOST`, `DATABASE_PORT`
 - `DATABASE_ADMIN_USER`, `DATABASE_ADMIN_PASS` (Docker Postgres init)
 - `JWT_SECRET`, `JWT_SESSION_EXPIRES_IN`, `REFRESH_TOKEN_EXPIRES_IN`
-- `ALLOW_REGISTRATION`
+- `ALLOW_REGISTRATION` (disabled by default)
+- `ADMIN_USER_IDS` (optional UUIDs for additional administrators)
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_CALLBACK_URL`
 
 ## Local Development
+
+Use `DATABASE_HOST=postgres` inside Compose and `DATABASE_HOST=localhost` when connecting to the exposed PostgreSQL port from your host.
 
 ```bash
 pnpm install
@@ -71,7 +111,15 @@ pnpm build:server
 
 ## Tests
 
-Run `pnpm --filter avatares-client typecheck` and `pnpm --filter avatares-server test` from the project root. To include the avatar integration test, set `AVATARES_TEST_DATABASE_URL` to a PostgreSQL test database initialized with the project schema. The test creates temporary users and uploads.
+Run the following from the project root with Node.js 24 or newer.
+
+```bash
+pnpm --filter avatares-client typecheck
+pnpm --filter avatares-client test
+pnpm --filter avatares-server test
+```
+
+To include the account and avatar integration tests, set `AVATARES_TEST_DATABASE_URL` to a disposable PostgreSQL database initialized with the project schema. Start with an empty database to test concurrent first registrations. These tests create temporary accounts and uploads.
 
 ## Docker
 
@@ -89,15 +137,23 @@ export IMAGE_TAG=latest
 docker compose up -d
 ```
 
-### Upgrading an existing database
+The local PostgreSQL service initializes new data volumes from `server/db/init.sql`. The server health check at `/api/ready` verifies that the session tables are usable.
 
-Fresh databases enforce one active avatar per account during initialization. For an existing database, run the migration as its owner before starting the updated API. From the project root with the PostgreSQL container running:
+## Admin mode
 
-```bash
-docker compose exec -T postgres sh -c 'psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < server/db/migrations/001_one_current_avatar.sql
-```
+The first registered account automatically gets **Admin** access at `/admin`. This applies to both password and Google registration. The server identifies the earliest existing account by creation time and breaks ties by UUID. Removing that account directly from the database passes access to the next oldest account.
 
-If an account already has several active avatars, the migration keeps its newest active upload selected. All uploads are retained.
+On a new instance, create your own account before opening registration to others. Set `ALLOW_REGISTRATION=true` for sign-up and restore your preferred setting afterward.
+
+To add another administrator, verify their identity and copy their UUID from the admin account details. Set `ADMIN_USER_IDS` to the additional UUIDs separated by commas and restart the API. Remove a UUID and restart the API to revoke that extra grant. The first account keeps its access independently of this setting.
+
+Admins can search accounts by username or email and see public avatars, sign-in dates, counts and upload sizes. Storage excludes thumbnails. Admins cannot access other users’ private images or moderate other admin accounts. The API logs the actor, target and action for successful moderation.
+
+- **Unpublish avatar** clears the selected image without deleting it. The owner can publish it again.
+- **Sign out everywhere** revokes the account’s current sessions. The owner can log in again.
+- **Suspend account** also prevents login and hides the public avatar. **Restore account** allows new logins and reveals any still-selected avatar.
+
+Each browser has its own session. Logging out ends that session, and **Sign out everywhere** ends all sessions for the selected account. Use HTTPS outside localhost. Session cookies are marked Secure.
 
 ## Notes
 

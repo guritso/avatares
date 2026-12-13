@@ -17,7 +17,11 @@ const app: FastifyPluginAsync<AppOptions> = async (
   fastify,
   opts
 ): Promise<void> => {
-  // handler error custom code
+  fastify.addHook('onRequest', async (request, reply) => {
+    if (request.url.startsWith('/api/'))
+      reply.header('Cache-Control', 'private, no-store');
+    reply.header('X-Content-Type-Options', 'nosniff');
+  });
   fastify.setErrorHandler<FastifyError>((error, request, reply) => {
     if (error.validation) {
       fastify.log.info({ validation: error.validation }, error.message);
@@ -29,6 +33,11 @@ const app: FastifyPluginAsync<AppOptions> = async (
     }
 
     fastify.log.error(error);
+    if (!error.statusCode || error.statusCode >= 500) {
+      return reply
+        .code(500)
+        .send({ status: 'error', message: 'Internal Server Error' });
+    }
     reply.send(error);
   });
   // Do not touch the following lines

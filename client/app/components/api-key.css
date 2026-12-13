@@ -1,0 +1,73 @@
+.api-key {
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+  font-size: 14px;
+}
+.api-key h3 {
+  font-size: 24px;
+}
+.key-heading,
+.key-usage,
+.key-field {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.api-key .textlink {
+  min-height: 40px;
+}
+.api-key .textlink svg {
+  width: 16px;
+  height: 16px;
+}
+.api-key p {
+  margin: 4px 0 14px;
+}
+.key-field {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 3px 12px;
+  border-radius: 2px;
+}
+.key-value,
+.key-mask,
+.key-usage code {
+  font: 400 13px/1.5 var(--mono);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.key-value {
+  user-select: all;
+  padding-block: 6px;
+}
+.key-mask {
+  user-select: none;
+  color: var(--muted);
+  letter-spacing: 0.07em;
+}
+.key-usage {
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.key-usage code {
+  font-size: 12px;
+  color: var(--muted);
+}
+.api-key .actions {
+  justify-content: end;
+}
+.api-key .success,
+.api-key .alert {
+  margin-top: 14px;
+  font-size: 14px;
+}
+@media (max-width: 425px) {
+  .key-usage .btn {
+    width: 100%;
+  }
+  .api-key .actions .btn {
+    padding-inline: 10px;
+  }
+}

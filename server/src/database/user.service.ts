@@ -4,6 +4,10 @@ import crypto from 'crypto';
 import type { User } from '@src/types/user.type';
 import type { MeResponse } from '@src/types/me.type';
 
+// Authentication lookups never need the API key seed.
+const userFields =
+  'id, username, email, email_hash, password_hash, suspended_at, last_login, created_at';
+
 /**
  * User database operations
  * Handles all user-related database queries
@@ -22,10 +26,13 @@ export class UserService {
     const passwordHash = await hash(password);
     const emailHash = crypto.createHash('sha256').update(email).digest('hex');
 
+    // Serialize the short insert after hashing. Use the timestamp after the
+    // lock so concurrent signups agree on who registered first.
     const user = await this.db.queryOne<User>(
       `
-      INSERT INTO users (username, email, email_hash, password_hash)
-        VALUES ($1, $2, $3, $4)
+      INSERT INTO users (username, email, email_hash, password_hash, created_at)
+        SELECT $1, $2, $3, $4, clock_timestamp()
+        FROM pg_advisory_xact_lock(hashtext('avatares:register'))
         RETURNING id, username, email, email_hash
       `,
       [username, email, emailHash, passwordHash]
@@ -47,25 +54,30 @@ export class UserService {
    * Find user by username
    */
   async findByUsername(username: string): Promise<User | null> {
-    return this.db.queryOne<User>('SELECT * FROM users WHERE username = $1', [
-      username,
-    ]);
+    return this.db.queryOne<User>(
+      `SELECT ${userFields} FROM users WHERE username = $1`,
+      [username]
+    );
   }
 
   /**
    * Find user by email
    */
   async findByEmail(email: string): Promise<User | null> {
-    return this.db.queryOne<User>('SELECT * FROM users WHERE email = $1', [
-      email,
-    ]);
+    return this.db.queryOne<User>(
+      `SELECT ${userFields} FROM users WHERE email = $1`,
+      [email]
+    );
   }
 
   /**
    * Find user by ID
    */
   async findById(id: string): Promise<User | null> {
-    return this.db.queryOne<User>('SELECT * FROM users WHERE id = $1', [id]);
+    return this.db.queryOne<User>(
+      `SELECT ${userFields} FROM users WHERE id = $1`,
+      [id]
+    );
   }
 
   /**

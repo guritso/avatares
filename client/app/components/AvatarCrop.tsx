@@ -95,15 +95,10 @@ export function AvatarCrop({ file, onCancel, onSave }: Props) {
         event.preventDefault();
         if (!saving) onCancel();
       }}
-      className="m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-sm overflow-y-auto rounded border border-neutral-800 bg-neutral-950 p-0 text-neutral-200 shadow-xl backdrop:bg-black/75"
+      className="modal crop"
     >
-      <div className="space-y-4 p-5">
-        <h2
-          id="crop-avatar-title"
-          className="text-sm font-medium text-neutral-200"
-        >
-          Crop avatar
-        </h2>
+      <div className="space-y-4">
+        <h2 id="crop-avatar-title">Crop avatar</h2>
         <div
           className="relative mx-auto aspect-square w-full max-w-72 touch-none overflow-hidden rounded bg-neutral-800 cursor-move"
           onPointerDown={(e) => {
@@ -155,10 +150,10 @@ export function AvatarCrop({ file, onCancel, onSave }: Props) {
             />
           )}
         </div>
-        <label className="flex items-center gap-3 text-xs">
+        <label className="flex items-center gap-3 text-sm">
           Zoom
           <input
-            className="flex-1 accent-emerald-500"
+            className="flex-1 accent-blue-600"
             type="range"
             min="1"
             max="4"
@@ -168,10 +163,10 @@ export function AvatarCrop({ file, onCancel, onSave }: Props) {
           />
         </label>
         {(['x', 'y'] as const).map((axis) => (
-          <label key={axis} className="flex items-center gap-3 text-xs">
+          <label key={axis} className="flex items-center gap-3 text-sm">
             {axis === 'x' ? 'Horizontal' : 'Vertical'}
             <input
-              className="flex-1 accent-emerald-500"
+              className="flex-1 accent-blue-600"
               type="range"
               min="0"
               max="1"
@@ -185,16 +180,16 @@ export function AvatarCrop({ file, onCancel, onSave }: Props) {
           </label>
         ))}
         {error && (
-          <p role="alert" className="text-xs text-red-400">
+          <p role="alert" className="text-sm text-red-700">
             {error}
           </p>
         )}
-        <div className="flex justify-end gap-2 border-t border-neutral-800 pt-4">
+        <div className="flex justify-end gap-2 border-t border-slate-200 pt-4">
           <button
             type="button"
             disabled={saving}
             onClick={onCancel}
-            className="rounded bg-neutral-800/50 px-4 py-2 text-xs font-medium uppercase tracking-wider text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-300 disabled:opacity-50"
+            className="btn small"
           >
             Cancel
           </button>
@@ -202,7 +197,7 @@ export function AvatarCrop({ file, onCancel, onSave }: Props) {
             type="button"
             disabled={!width || saving}
             onClick={save}
-            className="rounded bg-emerald-500 px-4 py-2 text-xs font-medium uppercase tracking-wider text-neutral-950 transition-colors hover:bg-emerald-400 active:bg-emerald-600 disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn small primary"
           >
             Crop and upload
           </button>

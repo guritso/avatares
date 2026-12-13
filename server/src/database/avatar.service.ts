@@ -28,7 +28,8 @@ export class AvatarService {
     mimeType: string,
     size: number,
     width: number,
-    height: number
+    height: number,
+    publishIfFirst = true
   ): Promise<AvatarResponse> {
     const client = await this.db.connect();
     try {
@@ -40,9 +41,9 @@ export class AvatarService {
       const result = await client.query<AvatarResponse>(
         `INSERT INTO avatars (user_id, image_url, mime_type, size, width, height, is_current)
          VALUES ($1, $2, $3, $4, $5, $6,
-                 NOT EXISTS (SELECT 1 FROM avatars WHERE user_id = $1))
+                 $7::boolean AND NOT EXISTS (SELECT 1 FROM avatars WHERE user_id = $1))
          RETURNING id, image_url, mime_type, size, width, height, is_current, created_at`,
-        [userId, imageUrl, mimeType, size, width, height]
+        [userId, imageUrl, mimeType, size, width, height, publishIfFirst]
       );
       const avatar = result.rows[0];
       if (!avatar) throw new Error('Failed to create avatar');
@@ -117,18 +118,10 @@ export class AvatarService {
    * Delete avatar
    */
   async delete(avatarId: string, userId: string): Promise<Avatar | null> {
-    const avatar = await this.db.queryOne<Avatar>(
-      'SELECT * FROM avatars WHERE id = $1 AND user_id = $2',
+    return this.db.queryOne<Avatar>(
+      'DELETE FROM avatars WHERE id = $1 AND user_id = $2 RETURNING *',
       [avatarId, userId]
     );
-
-    if (!avatar) {
-      return null;
-    }
-
-    await this.db.query('DELETE FROM avatars WHERE id = $1', [avatarId]);
-
-    return avatar;
   }
 }
 

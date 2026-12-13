@@ -1,4 +1,5 @@
 export interface User {
+  isAdmin: boolean;
   id: string;
   username: string;
   email: string;
@@ -6,6 +7,7 @@ export interface User {
 }
 
 export interface AuthContextType {
+  options: { registration: boolean; google: boolean } | null;
   user: User | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<{ error?: string }>;
@@ -17,8 +19,5 @@ export interface AuthContextType {
   ) => Promise<{ error?: string }>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
-  apiFetch: (
-    input: RequestInfo | URL,
-    init?: RequestInit
-  ) => Promise<Response>;
+  apiFetch: (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 }

@@ -1,0 +1,116 @@
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 21px 0;
+  border-block: 1px solid var(--ink);
+  background: var(--soft);
+  font: 500 12px var(--mono);
+  text-transform: uppercase;
+  margin-bottom: 44px;
+}
+.stats .panel {
+  border-right: 1px solid var(--line);
+  padding-inline: clamp(18px, 3vw, 46px);
+}
+.stats .panel:last-child {
+  border: none;
+}
+.stats strong {
+  font-family: var(--display);
+  font-size: 38px;
+  line-height: 1.2;
+  font-weight: 400;
+  display: block;
+  margin-top: 9px;
+}
+.directory {
+  margin-bottom: 52px;
+}
+.directory > .row {
+  flex-wrap: wrap;
+}
+.directory > .row:first-child {
+  margin-bottom: 16px;
+}
+.directory input[type='search'] {
+  max-width: 340px;
+}
+.account {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(236px, 2fr) 1fr 1fr 1fr 110px;
+  gap: 20px;
+  padding: 18px 0;
+  border-top: 1px solid var(--line);
+}
+.identity {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.identity img,
+.identity span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  background: var(--soft);
+  font: 24px var(--display);
+}
+.pages {
+  border-top: 1px solid var(--ink);
+  padding-top: 20px;
+  font: 13px var(--mono);
+}
+@media (max-width: 900px) {
+  .account {
+    grid-template-columns: 1fr auto auto;
+    gap: 14px;
+  }
+  .account > p {
+    grid-row: 2;
+  }
+  .stats strong {
+    font-size: 30px;
+  }
+}
+@media (max-width: 650px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+    row-gap: 24px;
+    margin-bottom: 26px;
+  }
+  .stats .panel:nth-child(2) {
+    border: none;
+  }
+  .stats strong {
+    font-size: 26px;
+  }
+  .stats .panel {
+    font-size: 11px;
+  }
+  .account {
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+  }
+  .identity {
+    grid-column: span 2;
+  }
+  .account > p {
+    grid-row: auto;
+  }
+  .account > p:last-of-type {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  .account button {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  .directory input[type='search'] {
+    max-width: none;
+  }
+}

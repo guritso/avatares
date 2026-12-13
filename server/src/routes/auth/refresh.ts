@@ -41,8 +41,8 @@ const refresh: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
       );
 
       if (!user) {
-        reply.clearCookie('auth_token', { path: '/' });
-        reply.clearCookie('refresh_token', { path: '/' });
+        // A sibling tab may have just rotated the same token. Its fresh
+        // cookies must survive a late rejection for the previous token.
         reply.status(401);
         return { status: 'error', message: 'Unauthorized' };
       }

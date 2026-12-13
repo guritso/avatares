@@ -1,0 +1,100 @@
+.auth {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  width: min(100%, 965px);
+  margin: auto;
+  gap: clamp(50px, 7vw, 110px);
+  padding: 50px 0;
+}
+.auth-art {
+  padding: 20px 20px 0;
+  background: #201f1a;
+  color: #fff8e6;
+  transform: rotate(-3deg);
+}
+.auth-art .label {
+  height: 54px;
+  font-weight: 400;
+}
+.auth-art img {
+  width: 100%;
+  aspect-ratio: 1;
+  background: #e4dece;
+}
+.auth-fields {
+  gap: 16px;
+}
+.auth-fields > h1 + p {
+  color: var(--muted);
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.auth-fields .btn {
+  width: 100%;
+}
+.auth-fields > p:last-child {
+  font-size: 15px;
+}
+.auth-fields input {
+  border-color: var(--muted);
+}
+.auth-fields .btn.primary {
+  justify-content: space-between;
+}
+.secret {
+  display: block;
+  position: relative;
+}
+.secret input[name='password'] {
+  padding-right: 70px;
+}
+.secret button {
+  position: absolute;
+  top: 0;
+  right: 15px;
+  bottom: 0;
+  color: var(--link);
+  font-size: 13px;
+}
+.checks {
+  display: flex;
+  gap: 5px 12px;
+  flex-wrap: wrap;
+  margin-top: -10px;
+}
+.checks small {
+  font-size: 13px;
+}
+.pass {
+  padding-inline: 3px;
+}
+.draft-note {
+  justify-content: flex-end;
+  font-size: 14px;
+}
+.draft-note img {
+  display: none;
+}
+@media (max-width: 760px) {
+  .auth {
+    display: block;
+    width: min(100%, 440px);
+    padding: 32px 0;
+  }
+  .auth-art {
+    display: none;
+  }
+  .auth-fields {
+    gap: 15px;
+  }
+  .auth-fields h1 {
+    font-size: 48px;
+  }
+  .draft-note {
+    justify-content: space-between;
+  }
+  .draft-note img {
+    display: block;
+  }
+}

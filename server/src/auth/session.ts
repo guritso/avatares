@@ -21,7 +21,6 @@ export async function issueSession(
     throw new Error('Invalid REFRESH_TOKEN_EXPIRES_IN value');
   }
 
-  const token = fastify.jwt.sign(user);
   const refreshToken = crypto.randomBytes(48).toString('base64url');
   const refreshTokenHash = crypto
     .createHash('sha256')
@@ -31,8 +30,14 @@ export async function issueSession(
 
   const db = createDatabase(fastify);
   const refreshTokenService = createRefreshTokenService(db);
-  await refreshTokenService.revokeAllForUser(user.id);
-  await refreshTokenService.create(user.id, refreshTokenHash, refreshExpiresAt);
+  // A login on another device gets its own session. Only moderation revokes
+  // all of the account's sessions together.
+  const sid = await refreshTokenService.create(
+    user.id,
+    refreshTokenHash,
+    refreshExpiresAt
+  );
+  const token = fastify.jwt.sign({ ...user, sid });
 
   reply.setCookie('auth_token', token, {
     httpOnly: true,

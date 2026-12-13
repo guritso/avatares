@@ -5,4 +5,5 @@ export default [
   route('login', 'routes/login.tsx'),
   route('register', 'routes/register.tsx'),
   route('dashboard', 'routes/dashboard.tsx'),
+  route('admin', 'routes/admin.tsx'),
 ] satisfies RouteConfig;

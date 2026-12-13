@@ -38,6 +38,8 @@ logs
 **/*.log
 
 # Local databases
+**/uploads
+**/.avatares
 *.sqlite
 *.db
 

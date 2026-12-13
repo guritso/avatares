@@ -55,6 +55,7 @@ const options: FastifyEnvOptions = {
       GOOGLE_CALLBACK_URL: {
         type: 'string',
       },
+      ADMIN_USER_IDS: { type: 'string', default: '' },
       ALLOW_REGISTRATION: {
         type: 'boolean',
         default: false,
@@ -92,6 +93,7 @@ declare module 'fastify' {
       GOOGLE_CLIENT_ID?: string;
       GOOGLE_CLIENT_SECRET?: string;
       GOOGLE_CALLBACK_URL?: string;
+      ADMIN_USER_IDS: string;
       ALLOW_REGISTRATION: boolean;
     };
   }

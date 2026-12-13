@@ -5,6 +5,7 @@ import { issueSession } from '@src/auth/session';
 
 interface GoogleUserInfo {
   email?: string;
+  email_verified?: boolean;
   name?: string;
 }
 
@@ -21,7 +22,8 @@ async function buildUniqueUsername(
   base: string,
   exists: (username: string) => Promise<boolean>
 ): Promise<string> {
-  const safeBase = normalizeUsername(base) || `user_${crypto.randomUUID().slice(0, 8)}`;
+  const safeBase =
+    normalizeUsername(base) || `user_${crypto.randomUUID().slice(0, 8)}`;
   let candidate = safeBase.slice(0, 20);
   let suffix = 1;
 
@@ -44,7 +46,10 @@ const google: FastifyPluginAsync = async (fastify): Promise<void> => {
       }
 
       const { token } =
-        await googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(request);
+        await googleOAuth2.getAccessTokenFromAuthorizationCodeFlow(
+          request,
+          reply
+        );
 
       const userInfoResponse = await fetch(
         'https://www.googleapis.com/oauth2/v3/userinfo',
@@ -56,14 +61,12 @@ const google: FastifyPluginAsync = async (fastify): Promise<void> => {
       );
 
       if (!userInfoResponse.ok) {
-        reply.code(401);
-        return { status: 'error', message: 'Google authentication failed' };
+        return reply.redirect('/login?error=google');
       }
 
       const profile = (await userInfoResponse.json()) as GoogleUserInfo;
-      if (!profile.email) {
-        reply.code(400);
-        return { status: 'error', message: 'Google account has no email' };
+      if (!profile.email || profile.email_verified !== true) {
+        return reply.redirect('/login?error=google');
       }
 
       const db = createDatabase(fastify);
@@ -72,11 +75,7 @@ const google: FastifyPluginAsync = async (fastify): Promise<void> => {
 
       if (!user) {
         if (!fastify.config.ALLOW_REGISTRATION) {
-          reply.code(403);
-          return {
-            status: 'error',
-            message: 'Registration is disabled, contact the administrator',
-          };
+          return reply.redirect('/login?error=closed');
         }
 
         const preferred =
@@ -93,6 +92,10 @@ const google: FastifyPluginAsync = async (fastify): Promise<void> => {
         throw new Error('Failed to create OAuth user');
       }
 
+      if (user.suspended_at) {
+        return reply.redirect('/login?error=suspended');
+      }
+
       await issueSession(fastify, reply, {
         id: user.id,
         username: user.username,
@@ -104,8 +107,7 @@ const google: FastifyPluginAsync = async (fastify): Promise<void> => {
       return reply.redirect('/dashboard');
     } catch (error: any) {
       fastify.log.error(error);
-      reply.code(500);
-      return { status: 'error', message: 'Internal Server Error' };
+      return reply.redirect('/login?error=google');
     }
   });
 };

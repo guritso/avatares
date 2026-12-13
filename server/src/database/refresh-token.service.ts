@@ -4,20 +4,27 @@ import type { MeResponse } from '@src/types/me.type';
 export class RefreshTokenService {
   constructor(private db: Database) {}
 
-  async create(userId: string, tokenHash: string, expiresAt: Date): Promise<void> {
-    await this.db.query(
+  async create(
+    userId: string,
+    tokenHash: string,
+    expiresAt: Date
+  ): Promise<string> {
+    const session = await this.db.queryOne<{ id: string }>(
       `INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
-       VALUES ($1, $2, $3)`,
+       SELECT id, $2, $3 FROM users WHERE id = $1 AND suspended_at IS NULL
+       FOR UPDATE RETURNING id`,
       [userId, tokenHash, expiresAt]
     );
+    if (!session) throw new Error('Account unavailable');
+    return session.id;
   }
 
-  async revokeAllForUser(userId: string): Promise<void> {
+  async revokeById(sessionId: string, userId: string): Promise<void> {
     await this.db.query(
       `UPDATE refresh_tokens
        SET revoked_at = CURRENT_TIMESTAMP
-       WHERE user_id = $1 AND revoked_at IS NULL`,
-      [userId]
+       WHERE id = $1 AND user_id = $2 AND revoked_at IS NULL`,
+      [sessionId, userId]
     );
   }
 
@@ -30,7 +37,11 @@ export class RefreshTokenService {
     );
   }
 
-  async rotate(tokenHash: string, newTokenHash: string, newExpiresAt: Date): Promise<MeResponse | null> {
+  async rotate(
+    tokenHash: string,
+    newTokenHash: string,
+    newExpiresAt: Date
+  ): Promise<(MeResponse & { sid: string }) | null> {
     const client = await this.db.connect();
 
     try {
@@ -47,9 +58,10 @@ export class RefreshTokenService {
          FROM refresh_tokens rt
          INNER JOIN users u ON u.id = rt.user_id
          WHERE rt.token_hash = $1
+           AND u.suspended_at IS NULL
            AND rt.revoked_at IS NULL
            AND rt.expires_at > CURRENT_TIMESTAMP
-         FOR UPDATE`,
+         FOR UPDATE OF u, rt`,
         [tokenHash]
       );
 
@@ -66,15 +78,16 @@ export class RefreshTokenService {
         [token.id]
       );
 
-      await client.query(
+      const session = await client.query<{ id: string }>(
         `INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
-         VALUES ($1, $2, $3)`,
+         VALUES ($1, $2, $3) RETURNING id`,
         [token.user_id, newTokenHash, newExpiresAt]
       );
 
       await client.query('COMMIT');
 
       return {
+        sid: session.rows[0]!.id,
         id: token.user_id,
         username: token.username,
         email: token.email,

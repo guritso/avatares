@@ -1,4 +1,7 @@
+import '@fontsource/anton/latin-400.css';
+import '@fontsource-variable/dm-sans';
 import './app.css';
+import { DraftProvider } from './studio/Draft';
 import {
   isRouteErrorResponse,
   Links,
@@ -24,6 +27,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta
+          name="theme-color"
+          content="#f3f0e8"
+          media="(prefers-color-scheme: light)"
+        />
+        <meta
+          name="theme-color"
+          content="#1e1e1b"
+          media="(prefers-color-scheme: dark)"
+        />
         <Meta />
         <Links />
       </head>
@@ -39,7 +52,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
 export default function App() {
   return (
     <AuthProvider>
-      <Outlet />
+      <DraftProvider>
+        <Outlet />
+      </DraftProvider>
     </AuthProvider>
   );
 }
@@ -61,9 +76,12 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
   }
 
   return (
-    <main className="pt-16 p-4 container mx-auto">
+    <main className="wrap center stack">
       <h1>{message}</h1>
       <p>{details}</p>
+      <a href="/" className="btn primary">
+        Back to Avatares
+      </a>
       {stack && (
         <pre className="w-full p-4 overflow-x-auto">
           <code>{stack}</code>

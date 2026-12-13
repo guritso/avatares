@@ -10,8 +10,6 @@ import {
 } from '@src/database/default-avatar.service';
 import { createDatabase } from '@src/database';
 
-const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
-
 interface AvatarParams {
   hash: string;
 }
@@ -21,6 +19,7 @@ interface AvatarQuery {
 }
 
 const avatar: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
+  const UPLOAD_DIR = process.env.UPLOAD_DIR || './uploads';
   /**
    * OPTIONS /avatar/:hash - Handle CORS preflight requests
    */
@@ -42,6 +41,8 @@ const avatar: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
    */
   fastify.get<{ Params: AvatarParams; Querystring: AvatarQuery }>(
     '/:hash',
+    // A full page of public previews must not consume the sign-in budget.
+    { config: { rateLimit: { max: 600, timeWindow: '1 minute' } } },
     async function (request, reply) {
       // Allow cross-origin requests
       reply.header('Access-Control-Allow-Origin', '*');
@@ -74,7 +75,7 @@ const avatar: FastifyPluginAsync = async (fastify, opts): Promise<void> => {
           `SELECT a.id, a.image_url, a.mime_type
            FROM avatars a
            INNER JOIN users u ON a.user_id = u.id
-           WHERE u.email_hash = $1 AND a.is_current = true
+           WHERE u.email_hash = $1 AND u.suspended_at IS NULL AND a.is_current = true
            LIMIT 1`,
           [hash]
         );

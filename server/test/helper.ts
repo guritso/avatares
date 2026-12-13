@@ -28,6 +28,7 @@ export async function build(t: TestContext, databaseUrl?: string) {
     GOOGLE_CLIENT_SECRET: '',
     GOOGLE_CALLBACK_URL: '',
     ALLOW_REGISTRATION: 'true',
+    ADMIN_USER_IDS: '',
     UPLOAD_DIR: uploadDir,
   });
 
